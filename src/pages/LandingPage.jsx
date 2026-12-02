@@ -1,7 +1,5 @@
 import { studio, hex } from '../content.js';
-import { CurrentWork } from '../components/CurrentWork.jsx';
-import { StudioMark } from '../components/StudioMark.jsx';
-import { SectionLabel } from '../components/ui.jsx';
+import { CurrentWork, SectionLabel, StudioMark } from '../components/index.js';
 
 export function LandingPage() {
   return (

@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { hex } from '../content.js';
+import { hex } from '../../content.js';
 
 const sections = [
   ['hex', hex.name],

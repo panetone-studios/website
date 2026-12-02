@@ -1,7 +1,6 @@
 import Markdown from 'react-markdown';
 import guide from '../../docs/design-system.md?raw';
-import { StudioMark } from '../components/StudioMark.jsx';
-import { Button, SectionLabel } from '../components/ui.jsx';
+import { Button, SectionLabel, StudioMark } from '../components/index.js';
 
 const swatches = [
   ['paper', 'Paper'], ['ink', 'Ink'], ['cyan', 'Cyan'], ['magenta', 'Magenta'], ['yellow', 'Yellow'],

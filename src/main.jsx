@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { LandingPage } from './pages/LandingPage.jsx';
 import { DesignPage } from './pages/DesignPage.jsx';
-import { SiteShell } from './components/SiteShell.jsx';
+import { SiteShell } from './components/index.js';
 import './theme.css';
 
 createRoot(document.getElementById('root')).render(

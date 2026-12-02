@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { Outlet, useLocation, useNavigationType } from "react-router";
-import { studio } from "../content.js";
-import { Header } from "./Header.jsx";
-import { Footer } from "./Footer.jsx";
-import { Copyright } from "./Copyright.jsx";
+import { studio } from "../../content.js";
+import { Header } from "../Header/index.js";
+import { Footer } from "../Footer/index.js";
+import { Copyright } from "../Copyright/index.js";
 
 export function SiteShell() {
   const { pathname, hash, key } = useLocation();

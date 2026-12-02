@@ -1,0 +1,30 @@
+.nav-row,
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+#main {
+  margin-block-start: var(--header-height);
+}
+
+.nav-links {
+  font: 750 var(--size-label)/1.4 var(--font-label);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--gutter);
+  z-index: 3;
+  padding: var(--space-2);
+  background: var(--paper);
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+}

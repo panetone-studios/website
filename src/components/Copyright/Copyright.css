@@ -1,0 +1,4 @@
+.copyright-row {
+  padding-block: var(--space-compact);
+  font-size: var(--size-label);
+}

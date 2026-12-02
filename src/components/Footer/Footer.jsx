@@ -1,8 +1,8 @@
 import { Link } from 'react-router';
-import { studio } from '../content.js';
-import { directEmail } from '../email.js';
-import { Logo } from './Logo.jsx';
-import { SectionLinks } from './SectionLinks.jsx';
+import { studio } from '../../content.js';
+import { directEmail } from '../../email.js';
+import { Logo } from '../Logo/index.js';
+import { SectionLinks } from '../SectionLinks/index.js';
 
 export function Footer() {
   return (

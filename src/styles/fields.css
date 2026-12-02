@@ -1,0 +1,17 @@
+.field {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: 650;
+}
+
+.field :is(input, textarea) {
+  inline-size: 100%;
+  padding: var(--space-2);
+  border: var(--rule) solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.field textarea {
+  resize: vertical;
+}

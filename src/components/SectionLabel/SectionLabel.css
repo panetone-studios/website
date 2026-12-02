@@ -1,0 +1,5 @@
+.section-label {
+  inline-size: fit-content;
+  border: var(--rule) solid currentcolor;
+  padding: var(--space-1) var(--space-2);
+}

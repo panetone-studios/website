@@ -1,7 +1,13 @@
 @import url("./styles/base.css");
-@import url("./components/ui.css");
-@import url("./components/shell.css");
-@import url("./components/StudioMark.css");
-@import url("./components/CurrentWork.css");
+@import url("./components/SectionLabel/SectionLabel.css");
+@import url("./styles/fields.css");
+@import url("./components/Button/Button.css");
+@import url("./components/SiteShell/SiteShell.css");
+@import url("./components/Logo/Logo.css");
+@import url("./components/Header/Header.css");
+@import url("./components/Footer/Footer.css");
+@import url("./components/Copyright/Copyright.css");
+@import url("./components/StudioMark/StudioMark.css");
+@import url("./components/CurrentWork/CurrentWork.css");
 @import url("./pages/landing.css");
 @import url("./pages/design.css");
