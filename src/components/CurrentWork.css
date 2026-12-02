@@ -1,0 +1,30 @@
+.current-work {
+  --ticker-step: 18ch;
+
+  overflow: clip;
+  padding-block: var(--space-2);
+  border-block-end: var(--rule) solid var(--magenta);
+  color: var(--yellow);
+  white-space: nowrap;
+}
+
+.ticker-track {
+  display: flex;
+}
+
+.ticker-track span {
+  flex: 0 0 var(--ticker-step);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .current-work[data-entered="true"] .ticker-track {
+    animation: ticker-flow 4.5s linear;
+  }
+
+  @keyframes ticker-flow {
+    to {
+      transform: translateX(calc(-1 * var(--ticker-step)));
+    }
+  }
+}

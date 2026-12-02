@@ -1,0 +1,178 @@
+:root {
+  --ink: #151417;
+  --paper: #fff9eb;
+  --cyan: #27dbea;
+  --magenta: #ff55a6;
+  --yellow: #ffdc38;
+  --surface: var(--paper);
+  --text: var(--ink);
+  --font-body: system-ui, sans-serif;
+  --font-label: ui-monospace, monospace;
+  --font-display: "Arial Black", system-ui, sans-serif;
+  --size-label: 0.8125rem;
+  --size-body: 1rem;
+  --size-lead: clamp(1.1rem, 2vw, 1.35rem);
+  --size-title: clamp(2.4rem, 7vw, 5.75rem);
+  --size-hero: clamp(2.75rem, 9.8vw, 8.5rem);
+  --space-1: 0.375rem;
+  --space-compact: 8px;
+  --space-2: 0.75rem;
+  --space-3: 1.25rem;
+  --space-4: 2rem;
+  --space-5: clamp(2.5rem, 6vw, 5rem);
+  --space-6: clamp(3.5rem, 9vw, 8rem);
+  --gutter: clamp(1rem, 4vw, 4rem);
+  --page-width: 90rem;
+  --measure: 55ch;
+  --rule: 2px;
+  --button-depth: 4px;
+  --button-hover-depth: 1px;
+  --button-remaining-depth: calc(
+    var(--button-depth) - var(--button-hover-depth)
+  );
+  --focus-width: 3px;
+  --focus-gap: 4px;
+  --motion-reveal: 650ms;
+  --motion-header: 180ms;
+  --header-height: 0px;
+
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--surface);
+  scroll-padding-block-start: calc(var(--header-height) + var(--focus-gap));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+img,
+svg {
+  display: block;
+  max-inline-size: 100%;
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid currentcolor;
+  outline-offset: var(--focus-gap);
+}
+
+.surface-paper,
+.surface-cyan,
+.surface-magenta,
+.surface-yellow {
+  --text: var(--ink);
+}
+
+.surface-paper {
+  --surface: var(--paper);
+}
+
+.surface-ink {
+  --surface: var(--ink);
+  --text: var(--paper);
+}
+
+.surface-cyan {
+  --surface: var(--cyan);
+}
+
+.surface-magenta {
+  --surface: var(--magenta);
+}
+
+.surface-yellow {
+  --surface: var(--yellow);
+}
+
+.surface {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.container {
+  inline-size: min(100%, var(--page-width));
+  padding-inline: var(--gutter);
+  margin-inline: auto;
+}
+
+.section-space {
+  padding-block: var(--space-6);
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.split {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+@media (width >= 52rem) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+}
+
+.label {
+  font: 700 var(--size-label)/1.4 var(--font-label);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.display {
+  font: 900 var(--size-title)/0.96 var(--font-display);
+  letter-spacing: -0.065em;
+  overflow-wrap: anywhere;
+}
+
+.lead {
+  font-size: var(--size-lead);
+  max-inline-size: var(--measure);
+}
+
+.section-band {
+  border-block-start: var(--rule) solid var(--ink);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:is(main, section)[tabindex="-1"]:focus-visible {
+  outline-offset: calc(-1 * var(--focus-width));
+}

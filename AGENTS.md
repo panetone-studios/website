@@ -7,7 +7,7 @@ Before drafting code instructions or writing code, read [the design-system guide
 - `src/main.jsx` is the React entry point and defines the routes and shared layout. Keep route declarations here and route-level composition in `src/pages/` (`/` and `/design`).
 - `src/components/` holds the shared site shell, UI primitives, and standalone sections. Pages may import components; components must not import pages.
 - `src/content.js` holds editable studio and game content and public contact configuration. Keep this data separate from presentation so a future CMS can replace the source. Keep pure helpers such as the `mailto:` URL builder in `src/email.js` independent of React.
-- `src/theme.css` is the source of truth for tokens, responsive layout, and shared CSS. `/design` renders the written guide and demonstrates the same styles and components used by the homepage.
+- `src/theme.css` is the single CSS entry point and defines the import order. `src/styles/base.css` holds tokens, resets, and shared layout utilities. Component and page styles live alongside their JSX in `src/components/` and `src/pages/`. `/design` renders the written guide and demonstrates the same styles and components used by the homepage.
 - `tests/` contains unit tests; `tests/browser/` contains Playwright checks for navigation, layout, and browser behavior. `openspec/` holds specifications and change plans, not runtime code.
 
 ## CSS and verification

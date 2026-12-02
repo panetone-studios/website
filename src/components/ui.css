@@ -1,0 +1,57 @@
+.section-label {
+  inline-size: fit-content;
+  border: var(--rule) solid currentcolor;
+  padding: var(--space-1) var(--space-2);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: 650;
+}
+
+.field :is(input, textarea) {
+  inline-size: 100%;
+  padding: var(--space-2);
+  border: var(--rule) solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.button {
+  inline-size: fit-content;
+  padding: var(--space-2) var(--space-3);
+  margin-block-end: var(--button-depth);
+  border: var(--rule) solid var(--ink);
+  background: var(--yellow);
+  box-shadow: var(--button-depth) var(--button-depth) var(--ink);
+  color: var(--ink);
+  font-weight: 750;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: 0.15s ease-in;
+}
+
+.button:disabled {
+  cursor: default;
+}
+
+.button:focus-visible {
+  outline-color: var(--text);
+  outline-offset: calc(var(--focus-gap) + var(--button-depth));
+}
+
+.button:not(:disabled):hover {
+  box-shadow: var(--button-remaining-depth) var(--button-remaining-depth)
+    var(--ink);
+  transform: translate(var(--button-hover-depth), var(--button-hover-depth));
+}
+
+.button:not(:disabled):active {
+  box-shadow: none;
+  transform: translate(var(--button-depth), var(--button-depth));
+}

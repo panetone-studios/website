@@ -1,0 +1,47 @@
+.studio-mark {
+  inline-size: min(100%, 29rem);
+  margin-inline: auto;
+}
+
+.mark-guides {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+  opacity: 0.45;
+}
+
+.mark-cyan {
+  fill: var(--cyan);
+}
+
+.mark-magenta {
+  fill: var(--magenta);
+}
+
+.mark-yellow {
+  fill: var(--yellow);
+}
+
+.mark-ink {
+  fill: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mark-layer {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mark-reveal var(--motion-reveal) ease-out both;
+  }
+
+  @keyframes mark-reveal {
+    from {
+      opacity: 0.25;
+      transform: translateY(var(--space-2)) rotate(-12deg) scale(0.9);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
