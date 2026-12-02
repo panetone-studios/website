@@ -8,19 +8,19 @@ Use ink and paper for readable text and foundational surfaces. Use cyan, magenta
 
 ## Typography
 
-Use the display style for editorial headlines and the body style for reading and form labels. Use compact labels to give sections a sense of sequence; keep long copy at a readable measure.
+Use the display style for editorial headlines and the body style for reading. Use compact labels to give sections a sense of sequence; keep long copy at a readable measure.
 
 ## Spacing and layout
 
-Use the shared page container and grid to line up sections. Stack columns when space is tight and use the spacing scale for gaps instead of adding one-off margins.
+Use the shared page container and grid to line up sections. Stack columns when space is tight and use the spacing scale for gaps instead of adding one-off margins. The shared header stays fixed, with a transparent background and bottom border at the top, then a cyan background and ink border after scrolling. Reserve its measured height so section targets and focused content are not hidden. Keep the hero and footer content-sized. In the hero, put the name and introduction together beside the artwork and stack them on narrow screens. Group the footer sitemap and contact columns on the left, with the logo on the right. Separate the yellow footer from the preceding section with a thin magenta rule. Keep the copyright strip directly below the footer.
 
 ## Components and accessibility
 
-Reuse shared section labels, links, buttons, and form styles. Use links to navigate and buttons to act. Keep focus visible on both light and dark surfaces, label form fields, and keep the document order the same as the reading order.
+Reuse shared section labels, links, and buttons. Use links to navigate and buttons to act. Use the shared button appearance for prominent navigation links such as the header’s Contact link, which jumps to the footer. Give shared buttons a raised edge that depresses while pressed without shifting nearby content. Keep focus visible on both light and dark surfaces and keep the document order the same as the reading order. Show the studio email as selectable text and a clickable link; show Instagram only when the verified profile URL is configured.
 
 ## Motion
 
-Use SVG motion as decoration, not navigation. Keep the artwork meaningful as a static composition, respect reduced motion, and never make visitors wait for text or controls to appear.
+Use SVG motion as decoration, not navigation. Keep the artwork meaningful as a static composition, respect reduced motion, and never make visitors wait for text or controls to appear. Use native smooth scrolling for section links and a short background transition for the header; skip both effects when reduced motion is enabled. Repeat IN PROGRESS across the status strip. Let the strip scroll left once for less than five seconds, keep it static with reduced motion, and hide repeating copies from assistive technology.
 
 ## Source of truth
 

@@ -1,50 +1,41 @@
-import { useEffect } from 'react';
-import { Link, Outlet, useLocation } from 'react-router';
-import { studio } from '../content.js';
-
-const sections = [
-  ['hex', 'Hex'],
-  ['about', 'About'],
-  ['contact', 'Contact'],
-];
-
-function SectionLinks() {
-  return sections.map(([id, text]) => <Link key={id} to={`/#${id}`}>{text}</Link>);
-}
+import { useEffect } from "react";
+import { Outlet, useLocation, useNavigationType } from "react-router";
+import { studio } from "../content.js";
+import { Header } from "./Header.jsx";
+import { Footer } from "./Footer.jsx";
+import { Copyright } from "./Copyright.jsx";
 
 export function SiteShell() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
+  const navigationType = useNavigationType();
 
   useEffect(() => {
-    document.title = pathname === '/design' ? `Design system | ${studio.name}` : studio.name;
+    document.title =
+      pathname === "/design" ? `Design system | ${studio.name}` : studio.name;
     const id = hash.slice(1);
     if (id) {
       const target = document.getElementById(id);
-      target?.scrollIntoView();
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      const behavior =
+        navigationType === "POP" || reduceMotion ? "instant" : "smooth";
       target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ behavior });
     } else {
       window.scrollTo(0, 0);
     }
-  }, [pathname, hash]);
+  }, [pathname, hash, key, navigationType]);
 
   return (
     <>
-      <a className="skip-link" href="#main">Skip to content</a>
-      <header className="site-header surface">
-        <div className="container nav-row">
-          <Link to="/" className="wordmark">{studio.name}</Link>
-          <nav className="nav-links" aria-label="Primary"><SectionLinks /></nav>
-        </div>
-      </header>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <Header />
       <Outlet />
-      <footer className="site-footer surface surface-ink">
-        <div className="container nav-row">
-          <p className="wordmark">{studio.name}</p>
-          <nav className="nav-links" aria-label="Sitemap">
-            <Link to="/">Home</Link><SectionLinks /><Link to="/design">Design system</Link>
-          </nav>
-        </div>
-      </footer>
+      <Footer />
+      <Copyright />
     </>
   );
 }

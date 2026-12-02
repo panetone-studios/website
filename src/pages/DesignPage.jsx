@@ -27,7 +27,7 @@ export function DesignPage() {
             <div className="stack">
               <h3>Responsive split</h3>
               <p>The same layout, label, button, and motion styles used on the landing page.</p>
-              <Button type="button" disabled>Example button</Button>
+              <Button type="button">Example button</Button>
             </div>
             <StudioMark />
           </div>

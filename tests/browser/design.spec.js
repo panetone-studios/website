@@ -1,5 +1,30 @@
 import { expect, test } from '@playwright/test';
 
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  test(`shared buttons depress on pointer and keyboard press with ${reducedMotion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/design');
+    const button = page.getByRole('button', { name: 'Example button' });
+    await button.scrollIntoViewIfNeeded();
+    const { x, y, width, height } = await button.boundingBox();
+    await expect(button).not.toHaveCSS('box-shadow', 'none');
+    await page.mouse.move(x + width / 2, y + height / 2);
+    await page.mouse.down();
+    await expect(button).toHaveCSS('box-shadow', 'none');
+    expect((await button.boundingBox()).y).toBeGreaterThan(y);
+    await page.mouse.up();
+    await page.mouse.move(0, 0);
+    await expect(button).toHaveCSS('transform', 'none');
+    await expect(button).toBeFocused();
+    await page.keyboard.down('Space');
+    await expect(button).toHaveCSS('box-shadow', 'none');
+    await page.keyboard.up('Space');
+    await expect(button).toHaveCSS('transform', 'none');
+    await expect(button).not.toHaveCSS('box-shadow', 'none');
+    expect((await button.boundingBox()).y).toBe(y);
+  });
+}
+
 test('the design reference renders the guide and production styles', async ({ page }) => {
   await page.goto('/design');
   for (const title of ['Palette', 'Typography', 'Spacing and layout', 'Components and accessibility', 'Motion']) {
@@ -14,5 +39,5 @@ test('the design reference renders the guide and production styles', async ({ pa
   const buttonColor = await example.evaluate((node) => getComputedStyle(node).backgroundColor);
   await page.goto('/');
   await expect(page.locator('#about')).toHaveCSS('background-color', buttonColor);
-  if (process.env.VITE_STUDIO_EMAIL) await expect(page.getByRole('button', { name: 'Open email app' })).toHaveCSS('background-color', buttonColor);
+  await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Contact' })).toHaveCSS('background-color', buttonColor);
 });
