@@ -19,10 +19,10 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .current-work[data-entered="true"] .ticker-track {
-    animation: ticker-flow 4.5s linear;
+    animation: slide-left 4.5s infinite linear;
   }
 
-  @keyframes ticker-flow {
+  @keyframes slide-left {
     to {
       transform: translateX(calc(-1 * var(--ticker-step)));
     }
