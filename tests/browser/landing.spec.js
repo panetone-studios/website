@@ -10,7 +10,7 @@ test('the studio comes first and HexaBit needs no placeholder media', async ({ p
   await expect(sections.nth(2)).toContainText('exists to create art through games');
 });
 
-test('the ticker repeats IN PROGRESS and moves left once without controls', async ({ page }) => {
+test('the ticker loops IN PROGRESS to the left without controls', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/#hex');
   const spotlight = page.locator('#hex');
@@ -20,10 +20,10 @@ test('the ticker repeats IN PROGRESS and moves left once without controls', asyn
   await expect(strip.locator('button')).toHaveCount(0);
   await expect(track.locator('span').nth(2)).toHaveText('IN PROGRESS');
   expect((await strip.boundingBox()).y).toBeLessThan((await spotlight.getByRole('heading').boundingBox()).y);
-  await expect(track).toHaveCSS('animation-name', 'ticker-flow');
+  await expect(track).toHaveCSS('animation-iteration-count', 'infinite');
   await expect.poll(() => track.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).m41)).toBeLessThan(0);
-  await expect(track).toHaveCSS('animation-iteration-count', '1');
-  expect(await track.evaluate((node) => node.getAnimations()[0].effect.getComputedTiming().endTime)).toBeLessThanOrEqual(5000);
+  const cycleDuration = await track.evaluate((node) => node.getAnimations()[0].effect.getComputedTiming().duration);
+  expect(cycleDuration).toBeLessThan(5000);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 

@@ -1,14 +1,14 @@
 import { Link } from 'react-router';
 import { studio } from '../../content.js';
 import { directEmail } from '../../email.js';
-import { Logo } from '../Logo/index.js';
+import { FooterLogoGame } from '../FooterLogoGame/index.js';
 import { SectionLinks } from '../SectionLinks/index.js';
 
 export function Footer() {
   return (
     <footer className="site-footer surface surface-yellow">
       <div className="container footer-row">
-        <div className="footer-details">
+        <div className="footer-details" data-footer-protected>
           <div className="footer-column">
             <h2 className="label" id="sitemap-label">Sitemap</h2>
             <nav className="nav-links footer-links" aria-labelledby="sitemap-label">
@@ -23,7 +23,7 @@ export function Footer() {
             </div>
           </section>
         </div>
-        <div className="footer-logo"><Logo label={studio.name} /></div>
+        <div className="footer-logo"><FooterLogoGame /></div>
       </div>
     </footer>
   );

@@ -1,0 +1,67 @@
+import { Volume2, VolumeX } from 'lucide-react';
+import { Button } from '../Button/index.js';
+import { artboard, launchGrid } from './constants/gameConfig.js';
+import { useFooterLogoGame } from './useFooterLogoGame.js';
+
+const launcherStyle = {
+  '--launch-columns': launchGrid.columns,
+  '--launch-rows': launchGrid.rows,
+  '--launch-logo-height-ratio': artboard.height / artboard.width,
+};
+
+export function FooterLogoGame() {
+  const { refs, pieces, registerPiece, bite, soundEnabled, toggleSound } = useFooterLogoGame();
+  const SoundIcon = soundEnabled ? Volume2 : VolumeX;
+
+  return (
+    <div
+      className="footer-logo-game"
+      style={launcherStyle}
+      ref={refs.game}
+      role="region"
+      aria-label="Bite the Panetone logos"
+      tabIndex={-1}
+    >
+      <div className="footer-game-controls" data-footer-protected>
+        <p className="label">Take a bite!</p>
+      </div>
+      <div className="footer-logo-launch" ref={refs.launch} aria-hidden="true" />
+      <div className="footer-logo-stage" ref={refs.stage}>
+        {pieces.map(({ id, color, art, bitesLeft }) => (
+          <button
+            key={id}
+            className="footer-logo-piece"
+            type="button"
+            data-color={color}
+            ref={(node) => { registerPiece(id, node); }}
+            aria-label={`Panetone logo ${id + 1}, ${bitesLeft} ${bitesLeft === 1 ? 'bite' : 'bites'} left`}
+            onClick={() => bite(id)}
+          >
+            <span className="footer-logo-art" aria-hidden="true">
+              <img src={art.src} width={artboard.width} height={artboard.height} alt="" draggable={false} />
+              {color !== 'ink' && (
+                <svg
+                  className="footer-logo-tint"
+                  viewBox={`0 0 ${artboard.width} ${artboard.height}`}
+                  focusable="false"
+                >
+                  <path d={art.wrapper} />
+                </svg>
+              )}
+            </span>
+          </button>
+        ))}
+      </div>
+      <Button
+        className="button footer-sound-toggle"
+        type="button"
+        aria-pressed={soundEnabled}
+        aria-label="Bite sound"
+        data-footer-protected
+        onClick={toggleSound}
+      >
+        <SoundIcon aria-hidden="true" focusable="false" />
+      </Button>
+    </div>
+  );
+}

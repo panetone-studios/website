@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('both routes share the inline studio logo', async ({ page }) => {
+test('both routes share the inline header logo and footer logo game', async ({ page }) => {
   for (const route of ['/', '/design']) {
     await page.goto(route);
     const home = page.getByRole('banner').getByRole('link', { name: 'Panetone Studios home' });
@@ -8,7 +8,8 @@ test('both routes share the inline studio logo', async ({ page }) => {
     await expect(home.locator('svg')).toHaveCSS('height', '50px');
     await expect(home.locator('svg path').first()).toBeAttached();
     await expect(home).toHaveText('');
-    await expect(page.getByRole('contentinfo').getByRole('img', { name: 'Panetone Studios' })).toBeVisible();
+    const game = page.getByRole('contentinfo').getByRole('region', { name: 'Bite the Panetone logos' });
+    await expect(game.getByRole('button', { name: /^Panetone logo/ })).toHaveCount(5);
   }
 });
 
@@ -45,27 +46,31 @@ test('fixed header changes surface and direct hashes clear it', async ({ page })
   await expect(header).toHaveCSS('border-bottom-color', 'rgba(0, 0, 0, 0)');
 });
 
-for (const width of [320, 1440]) {
+for (const [width, stacked] of [[320, true], [768, true], [1440, false]]) {
   test(`flat footer and copyright fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 720 });
     await page.goto('/');
     const footer = page.getByRole('contentinfo');
     const sitemap = footer.getByRole('navigation', { name: 'Sitemap' });
-    const logo = footer.getByRole('img', { name: 'Panetone Studios' });
+    const game = footer.getByRole('region', { name: 'Bite the Panetone logos' });
     const contact = footer.getByRole('region', { name: 'Contact' });
     const copyright = page.getByText('© 2026 Panetone Studios', { exact: true });
     await copyright.scrollIntoViewIfNeeded();
     await expect(copyright).toBeVisible();
     const navBox = await sitemap.boundingBox();
-    const logoBox = await logo.boundingBox();
+    const gameBox = await game.boundingBox();
     const contactBox = await contact.boundingBox();
-    if (width === 320) {
+    if (stacked) {
       expect(contactBox.y).toBeGreaterThan(navBox.y + navBox.height);
-      expect(logoBox.y).toBeGreaterThan(contactBox.y + contactBox.height);
+      expect(gameBox.y).toBeGreaterThan(contactBox.y + contactBox.height);
+      expect(gameBox.x).toBeCloseTo(navBox.x);
     } else {
       expect(contactBox.x).toBeGreaterThan(navBox.x + navBox.width);
-      expect(logoBox.x).toBeGreaterThan(contactBox.x + contactBox.width);
-      expect(logoBox.y + logoBox.height).toBeCloseTo(navBox.y + navBox.height, 0);
+      expect(gameBox.x).toBeGreaterThan(contactBox.x + contactBox.width);
+      const rowEnd = await footer.locator('.footer-row').evaluate((row) => (
+        row.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(row).paddingBlockEnd)
+      ));
+      expect(gameBox.y + gameBox.height).toBeCloseTo(rowEnd, 0);
     }
     await expect(footer).toHaveCSS('transform', 'none');
     const footerBox = await footer.boundingBox();
@@ -76,6 +81,18 @@ for (const width of [320, 1440]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }
+
+test.describe('landscape phone footer', () => {
+  test.use({ hasTouch: true, viewport: { width: 932, height: 430 } });
+
+  test('stacks the footer on wider landscape phones', async ({ page }) => {
+    await page.goto('/');
+    const footer = page.getByRole('contentinfo');
+    await expect(footer.locator('.footer-row')).toHaveCSS('flex-direction', 'column');
+    await expect(footer.locator('.footer-details')).toHaveCSS('flex-direction', 'column');
+    await expect(footer.getByRole('button', { name: 'Bite sound' })).toBeVisible();
+  });
+});
 
 test('skip link moves focus to main', async ({ page }) => {
   await page.goto('/');

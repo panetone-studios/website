@@ -4,6 +4,9 @@
 }
 
 .site-footer {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   border-block-start: var(--rule) solid var(--magenta);
 }
 
@@ -19,8 +22,18 @@
 }
 
 .footer-details {
+  position: relative;
+  z-index: 1;
+  align-self: start;
   flex-wrap: wrap;
   min-inline-size: 0;
+
+  /* Keep text readable when a logo passes behind the transparent rows. */
+  text-shadow:
+    var(--rule) 0 var(--surface),
+    calc(-1 * var(--rule)) 0 var(--surface),
+    0 var(--rule) var(--surface),
+    0 calc(-1 * var(--rule)) var(--surface);
 }
 
 .footer-column,
@@ -46,13 +59,13 @@
   justify-content: flex-end;
 }
 
-.footer-logo .studio-logo {
-  inline-size: var(--space-6);
-}
-
-@media (width < 36rem) {
+@media (width < 52rem), (width < 64rem) and (orientation: landscape) and (pointer: coarse) {
   .footer-row,
   .footer-details {
     flex-direction: column;
+  }
+
+  .footer-logo {
+    justify-content: flex-start;
   }
 }
