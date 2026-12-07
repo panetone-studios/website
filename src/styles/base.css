@@ -1,9 +1,9 @@
 :root {
-  --ink: #151417;
+  --ink: #171616;
   --paper: #fff9eb;
-  --cyan: #27dbea;
-  --magenta: #ff55a6;
-  --yellow: #ffdc38;
+  --cyan: #1f99cb;
+  --magenta: #dd4c68;
+  --yellow: #f6da1d;
   --surface: var(--paper);
   --text: var(--ink);
   --font-body: system-ui, sans-serif;
