@@ -35,15 +35,68 @@ test('fixed header changes surface and direct hashes clear it', async ({ page })
   const hex = page.locator('#hex');
   await expect(hex).toBeFocused();
   await expect(header).toHaveCSS('position', 'fixed');
-  await expect(header).toHaveCSS('transition-duration', '0s');
-  const cyan = await header.evaluate((node) => `rgb(${getComputedStyle(node).getPropertyValue('--cyan').trim().slice(1).match(/../g).map((value) => parseInt(value, 16)).join(', ')})`);
-  await expect(header).toHaveCSS('background-color', cyan);
+  await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  const surface = header.locator('.header-surface');
+  await expect(surface.locator('.nav-row')).toHaveCSS('padding', '12px 20px');
+  await expect(surface).toHaveCSS('transition-duration', '0s');
+  const cyan = await surface.evaluate((node) => `rgb(${getComputedStyle(node).getPropertyValue('--cyan').trim().slice(1).match(/../g).map((value) => parseInt(value, 16)).join(', ')})`);
+  await expect(surface).toHaveCSS('background-color', cyan);
   const ink = await page.locator('#hex').evaluate((node) => getComputedStyle(node).backgroundColor);
-  await expect(header).toHaveCSS('border-bottom-color', ink);
+  const rules = header.locator('.header-rule');
+  await expect(rules).toHaveCount(3);
+  await expect(rules.last()).toHaveCSS('background-color', ink);
+  const headerWidth = (await header.boundingBox()).width;
+  for (const rule of await rules.all()) {
+    await expect(rule).toHaveCSS('animation-name', 'none');
+    await expect(rule).toHaveCSS('width', `${headerWidth}px`);
+  }
+  const { y, height } = await surface.boundingBox();
+  expect((await rules.first().boundingBox()).y).toBe(y + height);
   expect((await hex.boundingBox()).y).toBeGreaterThanOrEqual((await header.boundingBox()).height);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  await expect(header).toHaveCSS('border-bottom-color', 'rgba(0, 0, 0, 0)');
+  await expect(surface).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  for (const rule of await rules.all()) {
+    await expect(rule).toHaveCSS('width', '0px');
+  }
+});
+
+test('header rules grow from the left and reach full width in sequence', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const header = page.getByRole('banner');
+  const { width, height, x } = await header.boundingBox();
+
+  await page.evaluate(() => window.scrollTo({ top: 100, behavior: 'instant' }));
+  await expect(header).toHaveAttribute('data-scrolled', 'true');
+  const { start, staggered } = await header.evaluate((node) => {
+    const rules = [...node.querySelectorAll('.header-rule')];
+    const animations = rules.map((rule) => rule.getAnimations()[0]);
+    const timings = animations.map((animation) => animation.effect.getComputedTiming());
+    animations.forEach((animation) => animation.pause());
+    const sample = (time) => {
+      animations.forEach((animation) => { animation.currentTime = time; });
+      return rules.map((rule) => rule.getBoundingClientRect().toJSON());
+    };
+    return {
+      start: sample(0),
+      staggered: timings.map(({ endTime }) => sample(endTime)),
+    };
+  });
+
+  expect(start.map((rule) => rule.width)).toEqual([0, 0, 0]);
+  for (const [index, frame] of staggered.entries()) {
+    expect(frame[index].width).toBe(width);
+    if (index < 2) {
+      expect(frame[index + 1].x).toBe(x);
+      expect(frame[index + 1].width).toBeGreaterThan(0);
+      expect(frame[index + 1].width).toBeLessThan(width);
+    }
+  }
+  const finish = staggered.at(-1);
+  expect(finish.map((rule) => rule.width)).toEqual([width, width, width]);
+  expect(finish[0].bottom).toBe(finish[1].top);
+  expect(finish[1].bottom).toBe(finish[2].top);
+  expect((await header.boundingBox()).height).toBe(height);
 });
 
 for (const [width, stacked] of [[320, true], [768, true], [1440, false]]) {

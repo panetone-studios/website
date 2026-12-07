@@ -1,10 +1,10 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
-import { useTranslation } from 'react-i18next';
-import { studio } from '../../content.js';
-import { LanguageSelector } from '../LanguageSelector/index.js';
-import { Logo } from '../Logo/index.js';
-import { SectionLinks } from '../SectionLinks/index.js';
+import { useLayoutEffect, useRef, useState } from "react";
+import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
+import { studio } from "../../content.js";
+import { LanguageSelector } from "../LanguageSelector/index.js";
+import { Logo } from "../Logo/index.js";
+import { SectionLinks } from "../SectionLinks/index.js";
 
 export function Header() {
   const { t } = useTranslation();
@@ -14,33 +14,54 @@ export function Header() {
   useLayoutEffect(() => {
     const header = ref.current;
     const root = document.documentElement;
-    const measure = () => root.style.setProperty('--header-height', `${header.getBoundingClientRect().height}px`);
-    const onScroll = () => setScrolled(window.scrollY > 0);
-    const observer = new ResizeObserver(measure);
+
+    const measure = () =>
+      root.style.setProperty(
+        "--header-height",
+        `${header.getBoundingClientRect().height}px`,
+      );
 
     measure();
-    observer.observe(header, { box: 'border-box' });
-    window.addEventListener('scroll', onScroll, { passive: true });
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(header, { box: "border-box" });
+
+    const onScroll = () => setScrolled(window.scrollY > 0);
+    window.addEventListener("scroll", onScroll, { passive: true });
+
     return () => {
       observer.disconnect();
-      window.removeEventListener('scroll', onScroll);
-      root.style.removeProperty('--header-height');
+      window.removeEventListener("scroll", onScroll);
+      root.style.removeProperty("--header-height");
     };
   }, []);
 
   return (
-    <header ref={ref} className="site-header surface surface-cyan" data-scrolled={scrolled}>
-      <div className="container nav-row">
-        <Link to="/" className="header-home" aria-label={t('navigation.studioHome', { studio: studio.name })}><Logo /></Link>
-        <nav className="nav-links" aria-label={t('navigation.primary')}>
-          <SectionLinks />
-          <div className="header-actions">
-            <Link className="button header-contact" to="#contact">
-              {t('navigation.contact')}
-            </Link>
-            <LanguageSelector />
-          </div>
-        </nav>
+    <header
+      ref={ref}
+      className="site-header"
+      data-scrolled={scrolled}
+    >
+      <div className="header-surface surface surface-cyan">
+        <div className="container nav-row">
+          <Link to="/" className="header-home" aria-label={t('navigation.studioHome', { studio: studio.name })}>
+            <Logo />
+          </Link>
+          <nav className="nav-links" aria-label={t('navigation.primary')}>
+            <SectionLinks />
+            <div className="header-actions">
+              <Link className="button header-contact" to="#contact">
+                {t('navigation.contact')}
+              </Link>
+              <LanguageSelector />
+            </div>
+          </nav>
+        </div>
+      </div>
+      <div className="header-rules" aria-hidden="true">
+        <div className="header-rule surface surface-yellow" />
+        <div className="header-rule surface surface-magenta" />
+        <div className="header-rule surface surface-ink" />
       </div>
     </header>
   );
