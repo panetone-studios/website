@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
-const status = "IN PROGRESS";
 const repeats = Array.from({ length: 20 }, (_, index) => index);
 
 export function CurrentWork() {
+  const { t } = useTranslation();
+  const status = t('landing.status');
   const strip = useRef(null);
   const [entered, setEntered] = useState(false);
 

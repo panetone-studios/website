@@ -1,4 +1,5 @@
 import { Volume2, VolumeX } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../Button/index.js';
 import { artboard, launchGrid } from './constants/gameConfig.js';
 import { useFooterLogoGame } from './useFooterLogoGame.js';
@@ -10,6 +11,7 @@ const launcherStyle = {
 };
 
 export function FooterLogoGame() {
+  const { t } = useTranslation();
   const { refs, pieces, registerPiece, bite, soundEnabled, toggleSound } = useFooterLogoGame();
   const SoundIcon = soundEnabled ? Volume2 : VolumeX;
 
@@ -19,11 +21,11 @@ export function FooterLogoGame() {
       style={launcherStyle}
       ref={refs.game}
       role="region"
-      aria-label="Bite the Panetone logos"
+      aria-label={t('game.region')}
       tabIndex={-1}
     >
       <div className="footer-game-controls" data-footer-protected>
-        <p className="label">Take a bite!</p>
+        <p className="label">{t('game.prompt')}</p>
       </div>
       <div className="footer-logo-launch" ref={refs.launch} aria-hidden="true" />
       <div className="footer-logo-stage" ref={refs.stage}>
@@ -34,7 +36,7 @@ export function FooterLogoGame() {
             type="button"
             data-color={color}
             ref={(node) => { registerPiece(id, node); }}
-            aria-label={`Panetone logo ${id + 1}, ${bitesLeft} ${bitesLeft === 1 ? 'bite' : 'bites'} left`}
+            aria-label={t('game.piece', { number: id + 1, count: bitesLeft })}
             onClick={() => bite(id)}
           >
             <span className="footer-logo-art" aria-hidden="true">
@@ -56,7 +58,7 @@ export function FooterLogoGame() {
         className="button footer-sound-toggle"
         type="button"
         aria-pressed={soundEnabled}
-        aria-label="Bite sound"
+        aria-label={t('game.sound')}
         data-footer-protected
         onClick={toggleSound}
       >

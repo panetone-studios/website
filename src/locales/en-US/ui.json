@@ -1,0 +1,41 @@
+{
+  "navigation": {
+    "primary": "Primary",
+    "home": "Home",
+    "studioHome": "{{studio}} home",
+    "about": "About",
+    "contact": "Contact",
+    "design": "Design system",
+    "sitemap": "Sitemap",
+    "skip": "Skip to content",
+    "language": "Language"
+  },
+  "metadata": {
+    "designTitle": "Design system | {{studio}}",
+    "homeDescription": "Panetone Studios is an independent game development studio making games as a form of artistic expression.",
+    "designDescription": "The Panetone Studios design system: palette, typography, accessibility, and live examples."
+  },
+  "landing": {
+    "project": "01 / Project spotlight",
+    "about": "02 / About the studio",
+    "status": "IN PROGRESS"
+  },
+  "game": {
+    "region": "Bite the Panetone logos",
+    "prompt": "Take a bite!",
+    "piece_one": "Panetone logo {{number}}, {{count}} bite left",
+    "piece_other": "Panetone logo {{number}}, {{count}} bites left",
+    "sound": "Bite sound"
+  },
+  "design": {
+    "guideLabel": "Field guide / Design system",
+    "guideLanguage": "The written guide is in English.",
+    "examplesLabel": "Live specimens",
+    "examplesTitle": "The system in use.",
+    "colorTokens": "Color tokens",
+    "colors": { "paper": "Paper", "ink": "Ink", "cyan": "Cyan", "magenta": "Magenta", "yellow": "Yellow" },
+    "splitTitle": "Responsive split",
+    "splitDescription": "The same layout, label, button, and motion styles used on the landing page.",
+    "exampleButton": "Example button"
+  }
+}

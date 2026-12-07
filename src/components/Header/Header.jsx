@@ -1,10 +1,13 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { studio } from '../../content.js';
+import { LanguageSelector } from '../LanguageSelector/index.js';
 import { Logo } from '../Logo/index.js';
 import { SectionLinks } from '../SectionLinks/index.js';
 
 export function Header() {
+  const { t } = useTranslation();
   const ref = useRef(null);
   const [scrolled, setScrolled] = useState(() => window.scrollY > 0);
 
@@ -28,10 +31,15 @@ export function Header() {
   return (
     <header ref={ref} className="site-header surface surface-cyan" data-scrolled={scrolled}>
       <div className="container nav-row">
-        <Link to="/" className="header-home" aria-label={`${studio.name} home`}><Logo /></Link>
-        <nav className="nav-links" aria-label="Primary">
+        <Link to="/" className="header-home" aria-label={t('navigation.studioHome', { studio: studio.name })}><Logo /></Link>
+        <nav className="nav-links" aria-label={t('navigation.primary')}>
           <SectionLinks />
-          <Link className="button header-contact" to="#contact">Contact</Link>
+          <div className="header-actions">
+            <Link className="button header-contact" to="#contact">
+              {t('navigation.contact')}
+            </Link>
+            <LanguageSelector />
+          </div>
         </nav>
       </div>
     </header>

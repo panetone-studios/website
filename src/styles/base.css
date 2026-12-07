@@ -25,6 +25,7 @@
   --page-width: 90rem;
   --measure: 55ch;
   --rule: 2px;
+  --button-radius: 10px;
   --button-depth: 4px;
   --button-hover-depth: 1px;
   --button-remaining-depth: calc(

@@ -1,0 +1,41 @@
+{
+  "navigation": {
+    "primary": "Principal",
+    "home": "Início",
+    "studioHome": "Página inicial da {{studio}}",
+    "about": "Sobre",
+    "contact": "Contato",
+    "design": "Sistema de design",
+    "sitemap": "Mapa do site",
+    "skip": "Pular para o conteúdo",
+    "language": "Idioma"
+  },
+  "metadata": {
+    "designTitle": "Sistema de design | {{studio}}",
+    "homeDescription": "A Panetone Studios é um estúdio independente que cria jogos como forma de expressão artística.",
+    "designDescription": "O sistema de design da Panetone Studios: paleta, tipografia, acessibilidade e exemplos interativos."
+  },
+  "landing": {
+    "project": "01 / Projeto em destaque",
+    "about": "02 / Sobre o estúdio",
+    "status": "EM ANDAMENTO"
+  },
+  "game": {
+    "region": "Morda os logotipos da Panetone",
+    "prompt": "Dê uma mordida!",
+    "piece_one": "Logotipo da Panetone {{number}}, resta {{count}} mordida",
+    "piece_other": "Logotipo da Panetone {{number}}, restam {{count}} mordidas",
+    "sound": "Som da mordida"
+  },
+  "design": {
+    "guideLabel": "Guia prático / Sistema de design",
+    "guideLanguage": "O guia abaixo está em inglês.",
+    "examplesLabel": "Exemplos interativos",
+    "examplesTitle": "O sistema em uso.",
+    "colorTokens": "Tokens de cor",
+    "colors": { "paper": "Papel", "ink": "Tinta", "cyan": "Ciano", "magenta": "Magenta", "yellow": "Amarelo" },
+    "splitTitle": "Layout responsivo em duas colunas",
+    "splitDescription": "O mesmo layout e os mesmos estilos de rótulo, botão e movimento usados na página inicial.",
+    "exampleButton": "Botão de exemplo"
+  }
+}

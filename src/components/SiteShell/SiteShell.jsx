@@ -1,17 +1,28 @@
 import { useEffect } from "react";
 import { Outlet, useLocation, useNavigationType } from "react-router";
+import { useTranslation } from "react-i18next";
 import { studio } from "../../content.js";
 import { Header } from "../Header/index.js";
 import { Footer } from "../Footer/index.js";
 import { Copyright } from "../Copyright/index.js";
 
 export function SiteShell() {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage;
   const { pathname, hash, key } = useLocation();
   const navigationType = useNavigationType();
 
   useEffect(() => {
-    document.title =
-      pathname === "/design" ? `Design system | ${studio.name}` : studio.name;
+    const design = pathname === "/design";
+    document.documentElement.lang = locale;
+    document.title = design ? t("metadata.designTitle", { studio: studio.name }) : studio.name;
+    document.querySelector('meta[name="description"]')?.setAttribute(
+      "content",
+      t(design ? "metadata.designDescription" : "metadata.homeDescription"),
+    );
+  }, [locale, pathname, t]);
+
+  useEffect(() => {
     const id = hash.slice(1);
     if (id) {
       const target = document.getElementById(id);
@@ -30,7 +41,7 @@ export function SiteShell() {
   return (
     <>
       <a className="skip-link" href="#main">
-        Skip to content
+        {t('navigation.skip')}
       </a>
       <Header />
       <Outlet />

@@ -120,6 +120,7 @@ test('keyboard navigation shows focus in header and footer', async ({ page }) =>
   const controls = [
     page.getByRole('link', { name: 'Skip to content' }),
     ...await page.locator('header a').all(),
+    page.getByRole('combobox', { name: 'Language English' }),
     page.getByRole('button', { name: 'Example button' }),
     ...await page.locator('footer a').all(),
   ];

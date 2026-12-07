@@ -8,7 +8,7 @@
   color: var(--ink);
   font-weight: 750;
   cursor: pointer;
-  border-radius: 10px;
+  border-radius: var(--button-radius);
   transition: 0.15s ease-in;
 }
 

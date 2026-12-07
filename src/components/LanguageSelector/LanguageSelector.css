@@ -1,0 +1,105 @@
+.language-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  align-self: stretch;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  padding-inline: var(--space-compact);
+  border: 0;
+  border-radius: var(--button-radius);
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.language-selector-codes {
+  display: inline-grid;
+  text-align: end;
+}
+
+.language-selector-codes > span {
+  grid-area: 1 / 1;
+}
+
+.language-selector-codes > [data-current="false"] {
+  visibility: hidden;
+}
+
+.language-selector svg {
+  inline-size: 1em;
+  block-size: 1em;
+  flex: none;
+  rotate: 0deg;
+}
+
+.language-selector[data-state="open"] svg {
+  rotate: 180deg;
+}
+
+.language-options {
+  z-index: 3;
+  min-inline-size: var(--radix-select-trigger-width);
+  max-inline-size: var(--radix-select-content-available-width);
+  max-block-size: var(--radix-select-content-available-height);
+  overflow: hidden;
+  border: var(--rule) solid var(--ink);
+  border-radius: var(--button-radius);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .language-selector svg {
+    transition: rotate var(--motion-header) ease;
+  }
+
+  .language-options[data-state="open"] {
+    animation: language-options-enter var(--motion-header) ease-out;
+  }
+
+  @keyframes language-options-enter {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+.language-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  padding: var(--space-compact) var(--space-2);
+  cursor: pointer;
+}
+
+.language-option[data-highlighted] {
+  background: var(--cyan);
+}
+
+.language-option[data-state="checked"] {
+  background: var(--yellow);
+}
+
+.language-option:focus-visible {
+  outline-offset: calc(-1 * var(--focus-width));
+}
+
+.language-options[data-pointer-input="true"] .language-option:focus-visible {
+  outline: none;
+}
+
+.language-option-dot {
+  flex: none;
+  inline-size: var(--space-compact);
+  block-size: var(--space-compact);
+  border-radius: 50%;
+  background: currentcolor;
+}
