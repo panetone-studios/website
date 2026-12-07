@@ -27,209 +27,76 @@ test('home and design render when opened directly', async ({ page }) => {
   await expect(designTitle).toBeVisible();
 });
 
-function panelDecoration(panel, property, layer = '::before') {
-  return panel.evaluate((node, [name, pseudo]) => getComputedStyle(node, pseudo).getPropertyValue(name), [property, layer]);
-}
-
-const panelBackdrop = (panel, property) => panelDecoration(panel, property);
-
-test('fixed header panels stay separate and centered on both routes', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 720 });
-  for (const route of ['/', '/design']) {
-    await page.goto(route);
-    const header = page.getByRole('banner');
-    await expect(header).toHaveCSS('position', 'fixed');
-    await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    const panels = header.locator('.header-panel');
-    await expect(panels).toHaveCount(3);
-    const boxes = () => Promise.all([0, 1, 2].map((index) => panels.nth(index).boundingBox()));
-    const before = await boxes();
-    const [logo, nav, actions] = before;
-    expect(logo.x + logo.width).toBeLessThan(nav.x);
-    expect(nav.x + nav.width).toBeLessThan(actions.x);
-    expect(nav.x + nav.width / 2).toBeCloseTo(640, 0);
-    const navLinks = header.getByRole('navigation', { name: 'Primary' });
-    await expect(navLinks.getByRole('link', { name: 'About' })).toHaveCSS('text-transform', 'none');
-    for (const panel of await panels.all()) {
-      expect(await panelBackdrop(panel, 'opacity')).toBe('0');
-      await expect(panel).toHaveCSS('opacity', '1');
-    }
-    const colors = await page.evaluate(() => Object.fromEntries(['cyan', 'magenta', 'ink'].map((name) => {
-      const hex = getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
-      return [name, `rgb(${hex.slice(1).match(/../g).map((part) => parseInt(part, 16)).join(', ')})`];
-    })));
-    const borderOpacity = (index) => panelDecoration(panels.nth(index), 'opacity', '::after');
-    expect(await Promise.all([0, 1, 2].map(borderOpacity))).toEqual(['0', '1', '1']);
-    for (const panel of await panels.all()) {
-      expect(await panelDecoration(panel, 'border-top', '::after')).toBe(`2px solid ${colors.ink}`);
-    }
-    await page.evaluate((route) => window.scrollTo({
-      top: route === '/' ? document.querySelector('#hex').offsetTop : 300,
-      behavior: 'instant',
-    }), route);
-    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-    expect(await boxes()).toEqual(before);
-    for (const panel of await panels.all()) {
-      await expect.poll(() => panelBackdrop(panel, 'opacity')).toBe('1');
-      expect(await panelBackdrop(panel, 'background-color')).toBe(colors.cyan);
-      expect(await panelBackdrop(panel, 'box-shadow')).toBe(`${colors.magenta} 4px 4px 0px 0px`);
-      await expect(panel).not.toHaveCSS('border-radius', '0px');
-    }
-    await expect.poll(() => borderOpacity(0)).toBe('1');
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    for (const panel of await panels.all()) {
-      await expect.poll(() => panelBackdrop(panel, 'opacity')).toBe('0');
-      await expect(panel).toHaveCSS('opacity', '1');
-    }
-    expect(await Promise.all([0, 1, 2].map(borderOpacity))).toEqual(['0', '1', '1']);
-    expect(await boxes()).toEqual(before);
-  }
-});
-
-for (const reducedMotion of ['no-preference', 'reduce']) {
-  test(`header backdrop respects ${reducedMotion} motion`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion });
-    await page.goto('/');
-    const header = page.getByRole('banner');
-    const panel = header.locator('.header-panel').first();
-    const duration = parseFloat(await panelBackdrop(panel, 'transition-duration'));
-    if (reducedMotion === 'reduce') {
-      expect(duration).toBe(0);
-    } else {
-      expect(duration).toBeGreaterThan(0);
-      expect(await panelBackdrop(panel, 'transition-property')).toBe('opacity');
-    }
-    await page.evaluate(() => window.scrollTo({ top: 1, behavior: 'instant' }));
-    await expect(header).toHaveAttribute('data-scrolled', 'true');
-    if (reducedMotion === 'reduce') expect(await panelBackdrop(panel, 'opacity')).toBe('1');
-    else await expect.poll(() => panelBackdrop(panel, 'opacity')).toBe('1');
-    await expect(panel).toHaveCSS('opacity', '1');
-  });
-}
-
-test('direct section hashes clear the measured fixed header', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const [url, id] of [['/#hex', 'hex'], ['/design#contact', 'contact']]) {
-    await page.goto(url);
-    const header = page.getByRole('banner');
-    const section = page.locator(`#${id}`);
-    await expect(section).toBeFocused();
-    expect((await section.boundingBox()).y).toBeGreaterThanOrEqual((await header.boundingBox()).height);
-  }
-});
-
-for (const reducedMotion of ['no-preference', 'reduce']) {
-  test(`section-link underline responds to hover and keyboard focus with ${reducedMotion}`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion });
-    await page.goto('/');
-    const header = page.getByRole('banner');
-    const nav = header.getByRole('navigation', { name: 'Primary' });
-    const hex = nav.getByRole('link', { name: 'HexaBit' });
-    const about = nav.getByRole('link', { name: 'About' });
-    const boxes = () => Promise.all([hex.boundingBox(), about.boundingBox()]);
-    const before = await boxes();
-    const stroke = (link) => link.evaluate((node) => {
-      const style = getComputedStyle(node, '::after');
-      return {
-        scale: new DOMMatrixReadOnly(style.transform).a,
-        width: parseFloat(style.width),
-        origin: parseFloat(style.transformOrigin),
-        duration: parseFloat(style.transitionDuration),
-      };
-    });
-    expect((await stroke(hex)).scale).toBe(0);
-    if (reducedMotion === 'no-preference') {
-      // Pause the pseudo-element's transition as soon as it starts so sampling doesn't race the clock.
-      await hex.evaluate((node) => {
-        node.addEventListener('transitionrun', () => {
-          node.getAnimations({ subtree: true }).find(({ transitionProperty }) => transitionProperty === 'transform').pause();
-        }, { once: true });
-      });
-      await hex.hover();
-      await expect.poll(() => hex.evaluate((node) => node.getAnimations({ subtree: true }).some(({ playState }) => playState === 'paused'))).toBe(true);
-      const frames = await hex.evaluate((node) => {
-        const animation = node.getAnimations({ subtree: true }).find(({ playState }) => playState === 'paused');
-        const { duration } = animation.effect.getComputedTiming();
-        const scales = [0, duration / 2, duration].map((time) => {
-          animation.currentTime = time;
-          return new DOMMatrixReadOnly(getComputedStyle(node, '::after').transform).a;
-        });
-        animation.finish();
-        return scales;
-      });
-      expect(frames[0]).toBe(0);
-      expect(frames[1]).toBeGreaterThan(0);
-      expect(frames[1]).toBeLessThan(1);
-      expect(frames[2]).toBe(1);
-    } else {
-      await hex.hover();
-      expect(await stroke(hex)).toMatchObject({ scale: 1, duration: 0 });
-    }
-    expect((await stroke(hex)).origin).toBe(0);
-    expect((await stroke(hex)).width).toBeCloseTo(before[0].width, 2);
-    expect(await boxes()).toEqual(before);
-    await page.mouse.move(0, 0);
-    await expect.poll(async () => (await stroke(hex)).scale).toBe(0);
-    await header.getByRole('link', { name: 'Panetone Studios home' }).focus();
-    await page.keyboard.press('Tab');
-    await expect(hex).toBeFocused();
-    await page.keyboard.press('Tab');
-    await expect(about).toBeFocused();
-    await expect(about).toHaveCSS('outline-style', 'solid');
-    await expect.poll(async () => (await stroke(about)).scale).toBe(1);
-    expect((await stroke(about)).width).toBeCloseTo(before[1].width, 2);
-    expect(await boxes()).toEqual(before);
-  });
-}
-
-test('phones keep the email visible and leave section links in the footer', async ({ page }) => {
+test('fixed header changes surface and direct hashes clear it', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const route of ['/', '/design']) {
-    await page.goto(route);
-    const header = page.getByRole('banner');
-    const email = header.getByRole('button', { name: /@/ });
-    await expect(header.getByRole('navigation')).toHaveCount(0);
-    await expect(header.getByRole('button')).toHaveCount(1);
-    await expect(header.getByRole('combobox')).toBeVisible();
-    await header.getByRole('link', { name: 'Panetone Studios home' }).focus();
-    await page.keyboard.press('Tab');
-    await expect(email).toBeFocused();
-    await page.keyboard.press('Tab');
-    await expect(header.getByRole('combobox')).toBeFocused();
-    const before = await email.boundingBox();
-    await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }));
-    await expect(email).toBeInViewport({ ratio: 1 });
-    expect(await email.boundingBox()).toEqual(before);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-    await page.getByRole('navigation', { name: 'Sitemap' }).getByRole('link', { name: 'HexaBit' }).click();
-    await expect(page.locator('#hex')).toBeFocused();
-    await expect(email).toBeInViewport({ ratio: 1 });
+  await page.goto('/#hex');
+  const header = page.getByRole('banner');
+  const hex = page.locator('#hex');
+  await expect(hex).toBeFocused();
+  await expect(header).toHaveCSS('position', 'fixed');
+  await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  const surface = header.locator('.header-surface');
+  await expect(surface.locator('.nav-row')).toHaveCSS('padding', '12px 20px');
+  await expect(surface).toHaveCSS('transition-duration', '0s');
+  const cyan = await surface.evaluate((node) => `rgb(${getComputedStyle(node).getPropertyValue('--cyan').trim().slice(1).match(/../g).map((value) => parseInt(value, 16)).join(', ')})`);
+  await expect(surface).toHaveCSS('background-color', cyan);
+  const ink = await page.locator('#hex').evaluate((node) => getComputedStyle(node).backgroundColor);
+  const rules = header.locator('.header-rule');
+  await expect(rules).toHaveCount(3);
+  await expect(rules.last()).toHaveCSS('background-color', ink);
+  const headerWidth = (await header.boundingBox()).width;
+  for (const rule of await rules.all()) {
+    await expect(rule).toHaveCSS('animation-name', 'none');
+    await expect(rule).toHaveCSS('width', `${headerWidth}px`);
+  }
+  const { y, height } = await surface.boundingBox();
+  expect((await rules.first().boundingBox()).y).toBe(y + height);
+  expect((await hex.boundingBox()).y).toBeGreaterThanOrEqual((await header.boundingBox()).height);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(surface).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  for (const rule of await rules.all()) {
+    await expect(rule).toHaveCSS('width', '0px');
   }
 });
 
-test('a long email label wraps inside the phone header without clipping', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
+test('header rules grow from the left and reach full width in sequence', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const header = page.getByRole('banner');
-  const email = header.getByRole('button', { name: /@/ });
-  // Stress the layout with the same text node that renders a configured address.
-  const longerAddress = 'partnerships-and-publishing-inquiries@panetonestudios.example';
-  await email.evaluate((link, address) => { link.textContent = address; }, longerAddress);
-  await expect(email).toHaveText(longerAddress);
-  const textFits = await email.evaluate((link) => {
-    const range = document.createRange();
-    range.selectNodeContents(link);
-    const bounds = link.getBoundingClientRect();
-    const lines = [...range.getClientRects()];
-    return lines.length > 1 && lines.every((line) => line.left >= bounds.left && line.right <= bounds.right);
+  const { width, height, x } = await header.boundingBox();
+
+  await page.evaluate(() => window.scrollTo({ top: 100, behavior: 'instant' }));
+  await expect(header).toHaveAttribute('data-scrolled', 'true');
+  const { start, staggered } = await header.evaluate((node) => {
+    const rules = [...node.querySelectorAll('.header-rule')];
+    const animations = rules.map((rule) => rule.getAnimations()[0]);
+    const timings = animations.map((animation) => animation.effect.getComputedTiming());
+    animations.forEach((animation) => animation.pause());
+    const sample = (time) => {
+      animations.forEach((animation) => { animation.currentTime = time; });
+      return rules.map((rule) => rule.getBoundingClientRect().toJSON());
+    };
+    return {
+      start: sample(0),
+      staggered: timings.map(({ endTime }) => sample(endTime)),
+    };
   });
-  expect(textFits).toBe(true);
-  await expect(email).toBeInViewport({ ratio: 1 });
-  await expect(header.getByRole('combobox')).toBeInViewport({ ratio: 1 });
-  const { height } = await header.boundingBox();
-  await expect.poll(() => page.locator('#main').evaluate((node) => parseFloat(getComputedStyle(node).marginTop))).toBeCloseTo(height, 2);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+  expect(start.map((rule) => rule.width)).toEqual([0, 0, 0]);
+  for (const [index, frame] of staggered.entries()) {
+    expect(frame[index].width).toBe(width);
+    if (index < 2) {
+      expect(frame[index + 1].x).toBe(x);
+      expect(frame[index + 1].width).toBeGreaterThan(0);
+      expect(frame[index + 1].width).toBeLessThan(width);
+    }
+  }
+  const finish = staggered.at(-1);
+  expect(finish.map((rule) => rule.width)).toEqual([width, width, width]);
+  expect(finish[0].bottom).toBe(finish[1].top);
+  expect(finish[1].bottom).toBe(finish[2].top);
+  expect((await header.boundingBox()).height).toBe(height);
 });
 
 for (const [width, stacked] of [[320, true], [768, true], [1440, false]]) {
@@ -274,9 +141,6 @@ test.describe('landscape phone footer', () => {
   test('stacks the footer on wider landscape phones', async ({ page }) => {
     await page.goto('/');
     const footer = page.getByRole('contentinfo');
-    const header = page.getByRole('banner');
-    await expect(header.getByRole('navigation')).toHaveCount(0);
-    await expect(header.getByRole('button', { name: /@/ })).toBeInViewport({ ratio: 1 });
     await expect(footer.locator('.footer-row')).toHaveCSS('flex-direction', 'column');
     await expect(footer.locator('.footer-details')).toHaveCSS('flex-direction', 'column');
     await expect(footer.getByRole('button', { name: 'Bite sound' })).toBeVisible();
@@ -308,7 +172,7 @@ test('keyboard navigation shows focus in header and footer', async ({ page }) =>
   await page.goto('/design');
   const controls = [
     page.getByRole('link', { name: 'Skip to content' }),
-    ...await page.locator('header a, .header-contact').all(),
+    ...await page.locator('header a').all(),
     page.getByRole('combobox', { name: 'Language English' }),
     page.getByRole('button', { name: 'Example button' }),
     ...await page.locator('footer a').all(),

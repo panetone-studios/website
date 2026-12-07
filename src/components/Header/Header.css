@@ -1,58 +1,59 @@
+.nav-row {
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+}
+
 .site-header {
   position: fixed;
   z-index: 2;
   inset: 0 0 auto;
-  pointer-events: none;
 }
 
-.header-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-2);
-  padding-block: var(--space-2);
-}
-
-.header-panel {
-  position: relative;
-  isolation: isolate;
-  padding: var(--space-compact);
-  border-radius: var(--button-radius);
+.header-surface {
   background: transparent;
-  pointer-events: auto;
 }
 
-.header-panel::before,
-.header-panel::after {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  content: "";
-  pointer-events: none;
-}
-
-.header-panel::after {
-  border: var(--rule) solid var(--ink);
-}
-
-.header-panel::before {
-  z-index: -1;
+.site-header[data-scrolled="true"] .header-surface {
   background: var(--surface);
-  box-shadow: calc(2 * var(--rule)) calc(2 * var(--rule)) var(--magenta);
-  opacity: 0;
 }
 
-.header-home::after {
-  opacity: 0;
+.header-rule {
+  inline-size: 0;
+  block-size: var(--rule);
+  height: 5px;
 }
 
-.site-header[data-scrolled="true"] .header-panel::before,
-.site-header[data-scrolled="true"] .header-home::after {
-  opacity: 1;
+.site-header[data-scrolled="true"] .header-rule {
+  inline-size: 100%;
 }
 
-.header-home {
-  justify-self: start;
+@media (prefers-reduced-motion: no-preference) {
+  .header-surface {
+    transition: background-color var(--motion-header) ease;
+  }
+
+  .header-rule:nth-child(2) {
+    --rule-delay: 110ms;
+  }
+
+  .header-rule:nth-child(3) {
+    --rule-delay: 220ms;
+  }
+
+  .site-header[data-scrolled="true"] .header-rule {
+    animation: header-rule-reveal var(--motion-reveal) ease-in-out
+      var(--rule-delay, 0ms) both;
+  }
+
+  @keyframes header-rule-reveal {
+    from {
+      inline-size: 0;
+    }
+
+    to {
+      inline-size: 100%;
+    }
+  }
 }
 
 .header-home .studio-logo {
@@ -60,110 +61,13 @@
   block-size: 50px;
 }
 
-.header-nav {
-  padding: var(--space-2) var(--space-3);
-  text-transform: none;
-}
-
-.header-nav a {
-  position: relative;
-  text-decoration: none;
-}
-
-.header-nav a::after {
-  position: absolute;
-  inset: auto 0 0;
-  block-size: var(--rule);
-  background: currentcolor;
-  content: "";
-  pointer-events: none;
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-.header-nav a:is(:hover, :focus-visible)::after {
-  transform: scaleX(1);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .header-panel::before,
-  .header-home::after {
-    transition: opacity var(--motion-header) ease-out;
-  }
-
-  .header-nav a::after {
-    transition: transform var(--motion-header) ease-out;
-  }
-}
-
 .header-actions {
   display: flex;
-  justify-self: end;
   align-items: center;
   gap: var(--space-2);
-  min-inline-size: 0;
-  max-inline-size: 100%;
-}
-
-.header-actions .language-selector {
-  flex: none;
 }
 
 .header-contact {
-  min-inline-size: 0;
-  min-block-size: 24px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font-size: var(--size-label);
-  text-align: end;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-
-.header-contact:hover {
-  text-decoration: underline;
-}
-
-.header-copy-status {
-  position: absolute;
-  inset-block-start: calc(100% + var(--space-compact));
-  inset-inline-end: 0;
-  inline-size: max-content;
-  max-inline-size: 100%;
-  border-radius: var(--button-radius);
-  background: var(--ink);
-  color: var(--paper);
-  font-size: var(--size-label);
-  pointer-events: none;
-}
-
-.header-copy-status:not(:empty) {
-  padding: var(--space-1) var(--space-compact);
-}
-
-@media (width < 52rem),
-  (width < 64rem) and (orientation: landscape) and (pointer: coarse) {
-  .header-layout {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--space-1);
-    padding-inline: var(--space-compact);
-  }
-
-  .header-layout .header-nav {
-    display: none;
-  }
-
-  .header-panel {
-    padding: var(--space-1);
-  }
-
-  .header-actions {
-    gap: var(--space-1);
-  }
-
-  .header-actions .language-selector {
-    padding-inline: var(--space-1);
-  }
+  margin-block-end: 0;
+  text-decoration: none;
 }

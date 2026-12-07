@@ -10,7 +10,6 @@
   --font-label: ui-monospace, monospace;
   --font-display: "Arial Black", system-ui, sans-serif;
   --size-label: 0.8125rem;
-  --size-control: 0.875rem;
   --size-body: 1rem;
   --size-lead: clamp(1.1rem, 2vw, 1.35rem);
   --size-title: clamp(2.4rem, 7vw, 5.75rem);

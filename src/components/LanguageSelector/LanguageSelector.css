@@ -9,7 +9,6 @@
   border: 0;
   border-radius: var(--button-radius);
   font: inherit;
-  font-size: var(--size-control);
   color: var(--ink);
   background: transparent;
   text-decoration: none;
@@ -48,7 +47,6 @@
   overflow: hidden;
   border: var(--rule) solid var(--ink);
   border-radius: var(--button-radius);
-  font-size: var(--size-control);
 }
 
 @media (prefers-reduced-motion: no-preference) {
