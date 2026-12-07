@@ -10,43 +10,46 @@ async function chooseLanguage(page, name) {
 }
 
 for (const width of [320, 1440]) {
-  test(`Contact and the language selector fit at ${width}px in both languages`, async ({ page }) => {
+  test(`Email and the language selector fit at ${width}px in both languages`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     const trigger = languageControl(page);
+    await expect(trigger).toHaveCSS('font-size', '14px');
     await expect(trigger).toHaveCSS('text-decoration-line', 'none');
     await expect(trigger).toHaveCSS('border-top-width', '0px');
     await expect(trigger).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(trigger.locator('svg')).toBeVisible();
     await expect(trigger.locator('.language-selector-codes')).toHaveCSS('text-align', 'end');
-    const contactLink = page.getByRole('banner').getByRole('link', { name: 'Contact' });
-    const radius = await contactLink.evaluate((node) => getComputedStyle(node).borderRadius);
-    const yellow = await contactLink.evaluate((node) => getComputedStyle(node).backgroundColor);
+    const header = page.getByRole('banner');
+    const email = header.getByRole('button', { name: /@/ });
+    const address = await email.textContent();
+    const radius = await trigger.evaluate((node) => getComputedStyle(node).getPropertyValue('--button-radius').trim());
+    const yellow = await page.locator('#about').evaluate((node) => getComputedStyle(node).backgroundColor);
     await expect(trigger).toHaveCSS('border-top-left-radius', radius);
     const originalTriggerBox = await trigger.boundingBox();
-    const links = page.locator('header a');
-    const originalLinkBoxes = await Promise.all((await links.all()).map((link) => link.boundingBox()));
+    const originalEmailBox = await email.boundingBox();
 
-    for (const [name, short, contact] of [['English', 'EN', 'Contact'], ['Português (Brasil)', 'PT-BR', 'Contato']]) {
+    for (const [name, short] of [['English', 'EN'], ['Português (Brasil)', 'PT-BR']]) {
       await chooseLanguage(page, name);
       await expect(trigger.getByText(short, { exact: true })).toBeVisible();
-      const header = page.getByRole('banner');
-      const link = await header.getByRole('link', { name: contact }).boundingBox();
+      await expect(email).toHaveText(address);
+      const link = await email.boundingBox();
       const control = await trigger.boundingBox();
       expect(control).toEqual(originalTriggerBox);
-      expect(await Promise.all((await links.all()).map((link) => link.boundingBox()))).toEqual(originalLinkBoxes);
+      expect(link).toEqual(originalEmailBox);
       expect(control.x).toBeGreaterThan(link.x + link.width);
-      expect(Math.abs(control.y - link.y)).toBeLessThan(1);
+      expect(control.y + control.height / 2).toBeCloseTo(link.y + link.height / 2, 0);
       expect(control.x + control.width).toBeLessThanOrEqual(width);
       expect(Math.min(control.height, control.width)).toBeGreaterThanOrEqual(24);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       const headerBox = await header.boundingBox();
-      await expect(page.locator('#main')).toHaveCSS('margin-top', `${headerBox.height}px`);
+      await expect.poll(() => page.locator('#main').evaluate((node) => parseFloat(getComputedStyle(node).marginTop))).toBeCloseTo(headerBox.height, 2);
 
       await trigger.focus();
       await page.keyboard.press('Space');
       const list = page.getByRole('listbox');
       await expect(list.getByRole('option')).toHaveText(['English', 'Português (Brasil)']);
+      await expect(list.getByRole('option').first()).toHaveCSS('font-size', '14px');
       await expect(list).toHaveCSS('border-top-left-radius', radius);
       const popup = await list.boundingBox();
       expect(popup.x).toBeGreaterThanOrEqual(0);
@@ -114,7 +117,7 @@ test('keyboard users can cancel or commit a language without replaying navigatio
   const root = page.locator('html');
   const description = page.locator('meta[name="description"]');
   await expect(root).toHaveAttribute('lang', 'en-US');
-  await page.getByRole('banner').getByRole('link', { name: 'Contact' }).focus();
+  await page.getByRole('banner').getByRole('button', { name: /@/ }).focus();
   await page.keyboard.press('Tab');
   await expect(trigger).toBeFocused();
   await expect(trigger).toHaveCSS('outline-style', 'solid');
@@ -262,7 +265,7 @@ test('the design route restores Portuguese while identifying the English guide',
 
 test('the design guide documents the production selector', async ({ page }) => {
   await page.goto('/design');
-  await expect(page.getByText(/Place the language selector immediately to the right of Contact/)).toBeVisible();
+  await expect(page.getByText(/Place the language selector immediately to the right of the studio email/)).toBeVisible();
   await expect(languageControl(page)).toBeVisible();
 });
 

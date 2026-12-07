@@ -17,9 +17,13 @@ for (const viewport of [{ width: 320, height: 640 }, { width: 1440, height: 900 
       await page.getByRole('link', { name: 'Design system' }).click();
       await expect(page.getByRole('heading', { name: 'Panetone design system' })).toBeVisible();
       expect(await fitsViewport()).toBe(true);
-      await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Contact' }).click();
-      await expect(page).toHaveURL(/\/design#contact$/);
-      await expect(page.getByRole('contentinfo').getByRole('region', { name: 'Contact' })).toBeFocused();
+      await page.goto('/design#contact');
+      const contact = page.getByRole('contentinfo').getByRole('region', { name: 'Contact' });
+      await expect(contact).toBeFocused();
+      const address = contact.getByRole('link', { name: /@/ });
+      const headerEmail = page.getByRole('banner').getByRole('button', { name: /@/ });
+      await expect(headerEmail).toHaveText(await address.textContent());
+      await expect(headerEmail).toBeInViewport({ ratio: 1 });
       expect(await fitsViewport()).toBe(true);
     });
   }

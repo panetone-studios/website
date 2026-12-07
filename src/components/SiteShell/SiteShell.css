@@ -1,19 +1,15 @@
-.nav-row,
 .nav-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
+  font: 750 var(--size-label)/1.4 var(--font-label);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 #main {
   margin-block-start: var(--header-height);
-}
-
-.nav-links {
-  font: 750 var(--size-label)/1.4 var(--font-label);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 .skip-link {

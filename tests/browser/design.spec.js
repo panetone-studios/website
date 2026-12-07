@@ -30,6 +30,12 @@ test('the design reference renders the guide and production styles', async ({ pa
   for (const title of ['Palette', 'Typography', 'Spacing and layout', 'Components and accessibility', 'Motion']) {
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   }
+  await expect(page.getByText(/Keep the fixed header in separate rounded panels/)).toBeVisible();
+  await expect(page.getByText(/Show the header email as plain text/)).toBeVisible();
+  await expect(page.getByText(/draw an ink underline from left to right beneath the full label.*Show the underline instantly with reduced motion/)).toBeVisible();
+  const header = page.getByRole('banner');
+  await expect(header.locator('.header-panel')).toHaveCount(3);
+  await expect(header.getByRole('button', { name: /@/ })).toBeVisible();
   const specimens = page.getByRole('region', { name: 'The system in use.' });
   const swatch = specimens.getByRole('listitem').filter({ hasText: '--paper' });
   const rootBackground = await page.locator('html').evaluate((node) => getComputedStyle(node).backgroundColor);
@@ -39,5 +45,5 @@ test('the design reference renders the guide and production styles', async ({ pa
   const buttonColor = await example.evaluate((node) => getComputedStyle(node).backgroundColor);
   await page.goto('/');
   await expect(page.locator('#about')).toHaveCSS('background-color', buttonColor);
-  await expect(page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Contact' })).toHaveCSS('background-color', buttonColor);
+  await expect(page.getByRole('banner').getByRole('button', { name: /@/ })).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 });
