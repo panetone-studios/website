@@ -24,3 +24,7 @@
 .swatches code {
   display: block;
 }
+
+.typography-specimens {
+  overflow-wrap: anywhere;
+}

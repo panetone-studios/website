@@ -6,9 +6,10 @@
   --yellow: #f6da1d;
   --surface: var(--paper);
   --text: var(--ink);
-  --font-body: system-ui, sans-serif;
-  --font-label: ui-monospace, monospace;
-  --font-display: "Arial Black", system-ui, sans-serif;
+  --font-body: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-label: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-small: inter, system-ui, sans-serif;
   --size-label: 0.8125rem;
   --size-body: 1rem;
   --size-lead: clamp(1.1rem, 2vw, 1.35rem);
@@ -151,14 +152,27 @@ svg {
 }
 
 .display {
-  font: 900 var(--size-title)/0.96 var(--font-display);
-  letter-spacing: -0.065em;
+  font: 800 var(--size-title)/1.02 var(--font-display);
+  letter-spacing: -0.045em;
   overflow-wrap: anywhere;
 }
 
 .lead {
   font-size: var(--size-lead);
   max-inline-size: var(--measure);
+}
+
+.small-text {
+  font-family: var(--font-small);
+  font-size: var(--size-label);
+  line-height: 1.5;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-label);
 }
 
 .section-band {

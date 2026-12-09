@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { studio } from "../../content.js";
+import { locales } from "../../locales/preference.js";
 import { LanguageSelector } from "../LanguageSelector/index.js";
 import { Logo } from "../Logo/index.js";
 import { SectionLinks } from "../SectionLinks/index.js";
@@ -50,8 +51,11 @@ export function Header() {
           <nav className="nav-links" aria-label={t('navigation.primary')}>
             <SectionLinks />
             <div className="header-actions">
-              <Link className="button header-contact" to="#contact">
-                {t('navigation.contact')}
+              <Link className="nav-link header-contact" to="#contact">
+                <span>{t('navigation.contact')}</span>
+                {locales.map(({ id }) => (
+                  <span className="nav-link-reserve" aria-hidden="true" key={id}>{t('navigation.contact', { lng: id })}</span>
+                ))}
               </Link>
               <LanguageSelector />
             </div>

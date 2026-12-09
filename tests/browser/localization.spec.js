@@ -10,67 +10,118 @@ async function chooseLanguage(page, name) {
 }
 
 for (const width of [320, 1440]) {
-  test(`Contact and the language selector fit at ${width}px in both languages`, async ({ page }) => {
+  test(`Contact and the language selector fit at ${width}px in both languages`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
     const trigger = languageControl(page);
-    await expect(trigger).toHaveCSS('text-decoration-line', 'none');
-    await expect(trigger).toHaveCSS('border-top-width', '0px');
-    await expect(trigger).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await expect(trigger.locator('svg')).toBeVisible();
-    await expect(trigger.locator('.language-selector-codes')).toHaveCSS('text-align', 'end');
-    const contactLink = page.getByRole('banner').getByRole('link', { name: 'Contact' });
-    const radius = await contactLink.evaluate((node) => getComputedStyle(node).borderRadius);
-    const yellow = await contactLink.evaluate((node) => getComputedStyle(node).backgroundColor);
-    await expect(trigger).toHaveCSS('border-top-left-radius', radius);
+    await expect(trigger).toHaveCSS("text-decoration-line", "none");
+    await expect(trigger).toHaveCSS("border-top-width", "0px");
+    await expect(trigger).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(trigger.locator("svg")).toBeVisible();
+    await expect(trigger.locator(".language-selector-codes")).toHaveCSS(
+      "text-align",
+      "end",
+    );
+    const { radius, yellow } = await page.evaluate(() => {
+      const tokens = getComputedStyle(document.documentElement);
+      return {
+        radius: tokens.getPropertyValue("--button-radius").trim(),
+        yellow: tokens.getPropertyValue("--yellow").trim(),
+      };
+    });
+    const yellowColor = await page.evaluate((color) => {
+      const node = document.createElement("span");
+      node.style.color = color;
+      document.body.append(node);
+      const result = getComputedStyle(node).color;
+      node.remove();
+      return result;
+    }, yellow);
+    await expect(trigger).toHaveCSS("border-top-left-radius", radius);
     const originalTriggerBox = await trigger.boundingBox();
-    const links = page.locator('header a');
-    const originalLinkBoxes = await Promise.all((await links.all()).map((link) => link.boundingBox()));
+    const links = page.locator("header a");
+    const originalLinkBoxes = await Promise.all(
+      (await links.all()).map((link) => link.boundingBox()),
+    );
 
-    for (const [name, short, contact] of [['English', 'EN', 'Contact'], ['Português (Brasil)', 'PT-BR', 'Contato']]) {
+    for (const [name, short, contact] of [
+      ["English", "EN", "Contact"],
+      ["Português (Brasil)", "PT-BR", "Contato"],
+    ]) {
       await chooseLanguage(page, name);
       await expect(trigger.getByText(short, { exact: true })).toBeVisible();
-      const header = page.getByRole('banner');
-      const link = await header.getByRole('link', { name: contact }).boundingBox();
+      const header = page.getByRole("banner");
+      const link = await header
+        .getByRole("link", { name: contact })
+        .boundingBox();
       const control = await trigger.boundingBox();
       expect(control).toEqual(originalTriggerBox);
-      expect(await Promise.all((await links.all()).map((link) => link.boundingBox()))).toEqual(originalLinkBoxes);
+      expect(
+        await Promise.all(
+          (await links.all()).map((link) => link.boundingBox()),
+        ),
+      ).toEqual(originalLinkBoxes);
       expect(control.x).toBeGreaterThan(link.x + link.width);
-      expect(Math.abs(control.y - link.y)).toBeLessThan(1);
+      expect(
+        Math.abs(control.y + control.height / 2 - link.y - link.height / 2),
+      ).toBeLessThan(1);
       expect(control.x + control.width).toBeLessThanOrEqual(width);
-      expect(Math.min(control.height, control.width)).toBeGreaterThanOrEqual(24);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      expect(Math.min(control.height, control.width)).toBeGreaterThanOrEqual(
+        24,
+      );
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width);
       const headerBox = await header.boundingBox();
-      await expect(page.locator('#main')).toHaveCSS('margin-top', `${headerBox.height}px`);
+      expect(
+        await page
+          .locator("#main")
+          .evaluate((node) => parseFloat(getComputedStyle(node).marginTop)),
+      ).toBeCloseTo(headerBox.height, 2);
 
       await trigger.focus();
-      await page.keyboard.press('Space');
-      const list = page.getByRole('listbox');
-      await expect(list.getByRole('option')).toHaveText(['English', 'Português (Brasil)']);
-      await expect(list).toHaveCSS('border-top-left-radius', radius);
+      await page.keyboard.press("Space");
+      const list = page.getByRole("listbox");
+      await expect(list.getByRole("option")).toHaveText([
+        "English",
+        "Português (Brasil)",
+      ]);
+      await expect(list).toHaveCSS("border-top-left-radius", radius);
       const popup = await list.boundingBox();
       expect(popup.x).toBeGreaterThanOrEqual(0);
       expect(popup.x + popup.width).toBeLessThanOrEqual(width);
       expect(popup.y).toBeGreaterThanOrEqual(control.y + control.height);
       expect(popup.y + popup.height).toBeLessThanOrEqual(900);
-      for (const option of await list.getByRole('option').all()) {
+      for (const option of await list.getByRole("option").all()) {
         const box = await option.boundingBox();
         expect(Math.min(box.height, box.width)).toBeGreaterThanOrEqual(24);
       }
-      const selected = list.getByRole('option', { name, exact: true });
+      const selected = list.getByRole("option", { name, exact: true });
       await expect(selected).toBeFocused();
-      await expect(selected).toHaveCSS('outline-style', 'solid');
-      expect(await selected.evaluate((option) => {
-        const { x, y, width, height } = option.getBoundingClientRect();
-        return option.contains(document.elementFromPoint(x + width / 2, y + height / 2));
-      })).toBe(true);
-      await expect(selected).toHaveCSS('background-color', yellow);
-      await expect(selected.locator('svg')).toHaveCount(0);
-      const dot = selected.locator('.language-option-dot');
+      await expect(selected).toHaveCSS("outline-style", "solid");
+      expect(
+        await selected.evaluate((option) => {
+          const { x, y, width, height } = option.getBoundingClientRect();
+          return option.contains(
+            document.elementFromPoint(x + width / 2, y + height / 2),
+          );
+        }),
+      ).toBe(true);
+      await expect(selected).toHaveCSS("background-color", yellowColor);
+      await expect(selected.locator("svg")).toHaveCount(0);
+      const dot = selected.locator(".language-option-dot");
       await expect(dot).toBeVisible();
-      await expect(dot).toHaveCSS('border-radius', '50%');
-      await expect(list.getByRole('option').filter({ hasNotText: name }).locator('.language-option-dot')).toHaveCount(0);
-      await page.keyboard.press('Escape');
+      await expect(dot).toHaveCSS("border-radius", "50%");
+      await expect(
+        list
+          .getByRole("option")
+          .filter({ hasNotText: name })
+          .locator(".language-option-dot"),
+      ).toHaveCount(0);
+      await page.keyboard.press("Escape");
       await expect(list).toBeHidden();
     }
   });

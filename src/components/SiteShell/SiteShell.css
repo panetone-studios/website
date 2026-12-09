@@ -11,7 +11,10 @@
 }
 
 .nav-links {
-  font: 750 var(--size-label)/1.4 var(--font-label);
+  font-family: var(--font-small);
+  font-size: var(--size-label);
+  font-weight: 750;
+  line-height: 1.4;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -23,6 +26,19 @@
   z-index: 3;
   padding: var(--space-2);
   background: var(--paper);
+}
+
+.nav-link {
+  display: inline-grid;
+  align-items: center;
+}
+
+.nav-link > span {
+  grid-area: 1 / 1;
+}
+
+.nav-link-reserve {
+  visibility: hidden;
 }
 
 .skip-link:not(:focus) {

@@ -6,6 +6,7 @@
   background: var(--yellow);
   box-shadow: var(--button-depth) var(--button-depth) var(--ink);
   color: var(--ink);
+  font-family: var(--font-label);
   font-weight: 750;
   cursor: pointer;
   border-radius: var(--button-radius);

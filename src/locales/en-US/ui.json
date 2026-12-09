@@ -36,6 +36,9 @@
     "colors": { "paper": "Paper", "ink": "Ink", "cyan": "Cyan", "magenta": "Magenta", "yellow": "Yellow" },
     "splitTitle": "Responsive split",
     "splitDescription": "The same layout, label, button, and motion styles used on the landing page.",
-    "exampleButton": "Example button"
+    "exampleButton": "Example button",
+    "typographyTitle": "Typography in use",
+    "typographyBody": "Bricolage Grotesque gives headings and everyday reading the studio's voice.",
+    "typographySmall": "Inter keeps small supporting text and navigation clear. JetBrains Mono identifies action buttons, pills, compact labels, and code."
   }
 }

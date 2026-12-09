@@ -8,7 +8,11 @@ Use ink and paper for readable text and foundational surfaces. Use cyan, magenta
 
 ## Typography
 
-Use the display style for editorial headlines and the body style for reading. Use compact labels to give sections a sense of sequence; keep long copy at a readable measure.
+Use Bricolage Grotesque for editorial headlines, subheadings, and conventional-sized reading text. Use Inter for small supporting copy, founder occupations, copyright, and small navigation links, including Contact. Use JetBrains Mono for action buttons, pills, compact section labels, status-strip text, and code. The language selector trigger is a compact action control and uses JetBrains Mono; its full-name options use the body style.
+
+Choose fonts by role, not by viewport or computed size: a small button remains mono and a compact editorial heading remains Bricolage Grotesque. Use the shared display, body, small-text, and label styles rather than defining component-specific font stacks. Keep long copy at a readable measure. Use only weights supported by the included faces; the display style uses Bricolage Grotesque's supported bold weight, not a synthetic heavier face. Asset metadata and licensed ranges are recorded in `src/assets/fonts/README.md`.
+
+Fonts are self-hosted and swap in after visible fallback text. Preserve system sans-serif fallbacks for reading and small text and monospace fallbacks for mono roles. Verify Portuguese accents, punctuation, and symbols when changing font assets.
 
 ## Spacing and layout
 
@@ -16,7 +20,7 @@ Use the shared page container and grid to line up sections. Stack columns when s
 
 ## Components and accessibility
 
-Reuse shared section labels, links, and buttons. Use links to navigate and buttons to act. Use the shared button appearance for prominent navigation links such as the header’s Contact link, which jumps to the footer. Give shared buttons a raised edge that depresses while pressed without shifting nearby content. Keep focus visible on both light and dark surfaces and keep the document order the same as the reading order. Use Lucide for interface icons: import only the icons you need from `lucide-react` and give icon-only controls an accessible name. Show the studio email as selectable text and a clickable link; show Instagram only when the verified profile URL is configured.
+Reuse shared section labels, links, and buttons. Use links to navigate and buttons to act. Keep the header’s Contact resource as an Inter navigation link to the current route's footer, without button styling or a surrounding button. Defer any future button-like Contact treatment to a separate design decision. Give shared action buttons a raised edge that depresses while pressed without shifting nearby content. Keep focus visible on both light and dark surfaces and keep the document order the same as the reading order. Use Lucide for interface icons: import only the icons you need from `lucide-react` and give icon-only controls an accessible name. Show the studio email as selectable text and a clickable link; show Instagram only when the verified profile URL is configured.
 
 Place the language selector immediately to the right of Contact and keep them together when navigation wraps. Right-align the short locale code next to a down chevron, without an underline. Reserve space for the widest code so switching languages doesn't shift the header. Use the shared button radius for the selector and its popup. Use full language names in the dropdown and identify the selected option with a yellow background and a dot. Keep the keyboard focus outline, but don't add an outline for pointer hover. Keep the localized control name available to assistive technology. Show focus clearly, provide targets of at least 24 by 24 CSS pixels, and let Escape close the dropdown without changing the language.
 

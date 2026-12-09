@@ -12,7 +12,7 @@ export function DesignPage() {
     <main id="main" tabIndex={-1}>
       <div className="container section-space stack">
         <SectionLabel>{t('design.guideLabel')}</SectionLabel>
-        <p>{t('design.guideLanguage')}</p>
+        <p className="small-text">{t('design.guideLanguage')}</p>
         <div className="stack guide" lang="en">
           <Markdown components={{ h1: ({ children }) => <h1 className="display">{children}</h1> }}>{guide}</Markdown>
         </div>
@@ -26,6 +26,14 @@ export function DesignPage() {
               <li key={name} className={`surface surface-${name}`}><strong>{t(`design.colors.${name}`)}</strong> <code>{`--${name}`}</code></li>
             ))}
           </ul>
+          <section className="stack specimen typography-specimens" aria-labelledby="typography-title">
+            <h3 id="typography-title">{t('design.typographyTitle')}</h3>
+            <h4 className="display">Bricolage Grotesque</h4>
+            <p className="lead">{t('design.typographyBody')}</p>
+            <p className="small-text">{t('design.typographySmall')}</p>
+            <SectionLabel>JetBrains Mono</SectionLabel>
+            <p><code>{'const studio = "Panetone";'}</code></p>
+          </section>
           <div className="split specimen">
             <div className="stack">
               <h3>{t('design.splitTitle')}</h3>

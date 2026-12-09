@@ -10,6 +10,22 @@ Before drafting code instructions or writing code, read [the design-system guide
 - `src/theme.css` is the single CSS entry point and defines the import order. `src/styles/base.css` holds tokens, resets, and shared layout utilities. Component and page styles live alongside their JSX in `src/components/` and `src/pages/`. `/design` renders the written guide and demonstrates the same styles and components used by the homepage.
 - `tests/` contains unit tests; `tests/browser/` contains Playwright checks for navigation, layout, and browser behavior. `openspec/` holds specifications and change plans, not runtime code.
 
+## Code quality and readability
+
+All generated or modified code, including tests, must follow these principles:
+
+- Separate logical blocks with blank lines so setup, actions, assertions, and cleanup are easy to distinguish. Group closely related statements; do not add a blank line after every statement.
+- Use descriptive names and named intermediate values instead of dense expressions or deeply nested inline calculations.
+- Use explicit braces for conditional and loop bodies, including single-statement bodies.
+- Extract repeated logic into small, clearly named helpers when it improves readability. Avoid unnecessary abstractions or helpers that merely obscure straightforward code.
+- Handle nullable results and meaningful empty states explicitly. Tests must fail clearly rather than silently passing because an assertion loop received an empty collection.
+- Keep tests readable as behavior descriptions, with focused assertions and reliable cleanup for resources or intercepted requests.
+- Preserve behavior and test coverage during readability refactors. Run the relevant checks and report any failures rather than weakening assertions or hiding errors.
+
+## Commit messages
+
+Use Conventional Commits for every commit: `<type>(<optional-scope>): <description>`. Choose a type that reflects the change, such as `feat`, `fix`, `refactor`, `test`, `docs`, or `chore`. Use a concise, imperative description, for example `feat(typography): adopt studio font roles`. Mark breaking changes with `!` before the colon and explain them in a `BREAKING CHANGE:` footer. Keep commits focused and do not include unrelated working-tree changes without explicit authorization.
+
 ## CSS and verification
 
 Inspect the shared stylesheet and components before creating UI. Reuse existing components, layout classes, and CSS variables rather than hard-coding color, type, spacing, or grid values. If a new pattern is needed, extend the shared system and demonstrate it on `/design` when useful.

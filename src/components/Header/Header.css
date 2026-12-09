@@ -68,6 +68,5 @@
 }
 
 .header-contact {
-  margin-block-end: 0;
-  text-decoration: none;
+  min-block-size: 24px;
 }

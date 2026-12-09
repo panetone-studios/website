@@ -9,6 +9,7 @@
   border: 0;
   border-radius: var(--button-radius);
   font: inherit;
+  font-family: var(--font-label);
   color: var(--ink);
   background: transparent;
   text-decoration: none;
@@ -40,6 +41,8 @@
 }
 
 .language-options {
+  font-family: var(--font-body);
+  font-size: var(--size-body);
   z-index: 3;
   min-inline-size: var(--radix-select-trigger-width);
   max-inline-size: var(--radix-select-content-available-width);

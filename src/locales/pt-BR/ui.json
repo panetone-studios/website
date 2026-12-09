@@ -36,6 +36,9 @@
     "colors": { "paper": "Papel", "ink": "Tinta", "cyan": "Ciano", "magenta": "Magenta", "yellow": "Amarelo" },
     "splitTitle": "Layout responsivo em duas colunas",
     "splitDescription": "O mesmo layout e os mesmos estilos de rótulo, botão e movimento usados na página inicial.",
-    "exampleButton": "Botão de exemplo"
+    "exampleButton": "Botão de exemplo",
+    "typographyTitle": "Tipografia em uso",
+    "typographyBody": "Bricolage Grotesque dá aos títulos e à leitura cotidiana a voz do estúdio.",
+    "typographySmall": "Inter mantém claros os textos pequenos de apoio e a navegação. JetBrains Mono identifica botões de ação, pílulas, rótulos compactos e código."
   }
 }
