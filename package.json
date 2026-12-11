@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "postbuild": "node scripts/build-static-routes.js",
     "preview": "vite preview",
     "lint:css": "stylelint \"src/**/*.css\"",
     "test": "node --test",

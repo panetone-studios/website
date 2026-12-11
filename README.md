@@ -37,6 +37,21 @@ The reserved `.test` address exercises the footer email override. Do not publish
 
 ## Static hosting
 
-Build with `npm run build` and publish `dist/`. Serve existing assets normally and configure the host to internally rewrite `/design` to `/index.html` with status 200, preserving the requested URL. A standard SPA fallback can also cover `/design`. Verify that navigating to `/design` directly, refreshing it, and opening it from the homepage footer all work on the host.
+Build with `npm run build` and publish `dist/`. The build creates `design/index.html` so static hosts can serve direct visits and refreshes of `/design/` without SPA rewrites. When adding a route in `src/main.jsx`, add its static entry point in `scripts/build-static-routes.js` too. Verify that opening the design reference directly, refreshing it, and opening it from the homepage footer all work on the host.
 
 Before publishing, rebuild without any test contact overrides and review the copy and any media with the studio. `npm run preview` serves the build for local verification only.
+
+### GitHub Pages
+
+The deployment target is [`panetone-studios/website`](https://github.com/panetone-studios/website), published at <https://panetone-studios.github.io/website/>. `.github/workflows/deploy-pages.yml` builds and deploys pushes to `master` (the application branch, separate from the repository's initial `main` branch).
+
+In the repository's **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source. If the `github-pages` environment restricts deployment branches, allow `master` under **Settings → Environments → github-pages**. Push the workflow and application changes to `master` to deploy; later pushes redeploy automatically.
+
+The workflow builds with `--base=/website/`. Vite prefixes assets with this path and React Router uses the same base for navigation. For local verification of this deployment build:
+
+```sh
+npm run build -- --base=/website/
+npm run preview
+```
+
+Open `/website/` and `/website/design/` on the preview server. A plain `npm run build` continues to serve the app at `/` for other hosts and the existing browser checks.
