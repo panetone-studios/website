@@ -10,10 +10,14 @@ import threeBitesSource from '@assets/PANETONELOGO_mordida_4.svg?raw';
 
 import { logoColors } from '../constants/gameConfig.js';
 
-// Isolate the light wrapper shared by the four studio assets. The overlaid tint
-// multiplies with the original art so the dark lettering remains readable.
-function wrapperPath(source) {
-  return source.match(/<path\b[^>]*\bid="Shape_2_copy"[^>]*\bd="([^"]+)"/)?.[1];
+// A luminance mask exposes all dark artwork and leaves its light cutouts clear.
+// The visible color comes from CSS tokens, including after every bite.
+function artworkMask(source) {
+  const mask = source.replace(/#171429|#fff\b/gi, (color) => (
+    color.toLowerCase() === '#171429' ? '#fff' : '#000'
+  ));
+
+  return `data:image/svg+xml,${encodeURIComponent(mask)}`;
 }
 
 export const artwork = [
@@ -21,7 +25,7 @@ export const artwork = [
   [oneBite, oneBiteSource],
   [twoBites, twoBitesSource],
   [threeBites, threeBitesSource],
-].map(([src, source]) => ({ src, wrapper: wrapperPath(source) }));
+].map(([src, source]) => ({ src, mask: artworkMask(source) }));
 
 export function shuffleColors() {
   const colors = [...logoColors];

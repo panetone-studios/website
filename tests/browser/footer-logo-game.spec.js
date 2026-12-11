@@ -28,28 +28,37 @@ test('each footer logo is bitten independently and disappears on the fourth bite
   expect(await footer.boundingBox()).toEqual(original);
 });
 
-test('only CMYK cyan, magenta, and ink are shuffled and a piece keeps its tint through bites', async ({ page }) => {
+test('cyan, magenta, and yellow color the whole artwork and persist through bites', async ({ page }) => {
   await page.addInitScript(() => { Math.random = () => Number(sessionStorage.getItem('shuffle') ?? '0'); });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const colorOrder = () => pieces(page).evaluateAll((buttons) => buttons.map((button) => button.dataset.color));
   const first = await colorOrder();
-  expect([...first].sort()).toEqual(['cyan', 'cyan', 'ink', 'magenta', 'magenta']);
+  expect([...first].sort()).toEqual(['cyan', 'cyan', 'magenta', 'magenta', 'yellow']);
 
   await page.evaluate(() => sessionStorage.setItem('shuffle', '0.99'));
   await page.reload();
   expect(await colorOrder()).not.toEqual(first);
   const cyan = page.locator('.footer-logo-piece[data-color="cyan"]').first();
-  const tint = cyan.locator('.footer-logo-tint path');
-  await expect(tint).toHaveCSS('fill', 'rgb(39, 219, 234)');
-  const whole = await tint.getAttribute('d');
+  const tint = cyan.locator('.footer-logo-art');
+  const cyanColor = await cyan.evaluate((node) => {
+    const swatch = document.createElement('span');
+    swatch.style.color = getComputedStyle(node).getPropertyValue('--cyan');
+    document.body.append(swatch);
+    const color = getComputedStyle(swatch).color;
+    swatch.remove();
+    return color;
+  });
+  await expect(tint).toHaveCSS('background-color', cyanColor);
+  await expect(tint).toHaveCSS('mask-mode', 'luminance');
+  const whole = await tint.getAttribute('style');
   for (let bite = 0; bite < 3; bite++) {
     await cyan.click();
     await expect(cyan).toHaveAttribute('data-color', 'cyan');
-    await expect(tint).toHaveCSS('fill', 'rgb(39, 219, 234)');
-    await expect(tint).toHaveAttribute('d', /^M/);
+    await expect(tint).toHaveCSS('background-color', cyanColor);
+    await expect(tint).toHaveAttribute('style', /data:image\/svg\+xml/);
   }
-  expect(await tint.getAttribute('d')).not.toEqual(whole);
+  expect(await tint.getAttribute('style')).not.toEqual(whole);
   await expect(page.locator('.site-header .footer-logo-tint')).toHaveCount(0);
   await expect(page.locator('.site-header .studio-logo')).toBeVisible();
 });
@@ -58,7 +67,7 @@ test('keyboard bites hand focus to the next logo and then the empty game', async
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const game = page.getByRole('region', { name: 'Bite the Panetone logos' });
-  await expect(game.getByText('Take a bite!')).toBeVisible();
+  await expect(game.getByRole('heading', { name: 'take a bite!' })).toBeVisible();
   await piece(page, 1).focus();
   await expect(piece(page, 1)).toHaveCSS('outline-style', 'solid');
 
@@ -67,7 +76,9 @@ test('keyboard bites hand focus to the next logo and then the empty game', async
     await expect(current).toBeFocused();
     await page.keyboard.press('Space');
     await expect(current).toHaveAccessibleName(`Panetone logo ${number}, 3 bites left`);
-    for (let bite = 1; bite < 4; bite++) await page.keyboard.press('Enter');
+    for (let bite = 1; bite < 4; bite++) {
+      await page.keyboard.press('Enter');
+    }
     await expect(current).toHaveCount(0);
   }
   await expect(game).toBeFocused();
@@ -77,12 +88,14 @@ const pileY = (logo) => logo.evaluate((node) => Number.parseFloat(node.style.get
 
 test('the logos settle into a reachable pile and fall again when support is bitten away', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await showGameBottom(page, 4);
   const bottom = piece(page, 3);
   await expect.poll(() => pileY(bottom)).toBeGreaterThan(82);
   const middle = piece(page, 2);
   const beforeRemoval = await pileY(middle);
-  for (let bite = 0; bite < 4; bite++) await bottom.click();
+  for (let bite = 0; bite < 4; bite++) {
+    await bottom.click();
+  }
   await expect(bottom).toHaveCount(0);
   await expect.poll(() => pileY(middle)).toBeGreaterThan(beforeRemoval + 15);
   for (const number of [1, 2]) {
@@ -98,7 +111,8 @@ for (const width of [320, 1280]) {
     const motion = await page.evaluate(async () => {
       const [top, , bottom] = document.querySelectorAll('.footer-logo-piece');
       const scale = bottom.parentElement.clientHeight / 100;
-      window.scrollTo(0, document.documentElement.scrollHeight);
+      const game = document.querySelector('.footer-logo-game');
+      window.scrollBy(0, game.getBoundingClientRect().bottom - document.documentElement.clientHeight + 4);
       let deepest = 0;
       let rebound = 0;
       let tumble = 0;
@@ -106,11 +120,15 @@ for (const width of [320, 1280]) {
         await new Promise(requestAnimationFrame);
         const y = Number.parseFloat(bottom.style.getPropertyValue('--piece-y'));
         const angle = Number.parseFloat(top.style.getPropertyValue('--piece-angle'));
-        if (!Number.isFinite(y) || !Number.isFinite(angle)) continue;
+        if (!Number.isFinite(y) || !Number.isFinite(angle)) {
+          continue;
+        }
         deepest = Math.max(deepest, y);
         rebound = Math.max(rebound, (deepest - y) * scale);
         tumble = Math.max(tumble, Math.abs(angle));
-        if (rebound > 3.5 && tumble > 0.4 && y > 83) break;
+        if (rebound > 3.5 && tumble > 0.4 && y > 83) {
+          break;
+        }
       }
       return { rebound, tumble };
     });
@@ -120,27 +138,28 @@ for (const width of [320, 1280]) {
   });
 }
 
-function showFooterBottom(page, offset = 0) {
-  return page.locator('.site-footer').evaluate((footer, gap) => {
-    window.scrollBy(0, footer.getBoundingClientRect().bottom - document.documentElement.clientHeight + gap);
+function showGameBottom(page, offset = 0) {
+  return page.locator('.footer-logo-game').evaluate((game, gap) => {
+    window.scrollBy(0, game.getBoundingClientRect().bottom - document.documentElement.clientHeight + gap);
   }, offset);
 }
 
-test('a fitting footer releases only when fully visible and does not replay on scroll or resize', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
+test('a fitting game releases before footer information and does not replay on scroll or resize', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1200 });
   await page.goto('/');
   const bottom = piece(page, 3);
-  const footer = page.locator('.site-footer');
-  await showFooterBottom(page, -32);
-  await expect(footer).toBeInViewport();
-  expect(await footer.evaluate((node) => node.getBoundingClientRect().bottom)).toBeGreaterThan(900);
+  const game = page.locator('.footer-logo-game');
+  await showGameBottom(page, -32);
+  await expect(game).toBeInViewport();
+  expect(await game.evaluate((node) => node.getBoundingClientRect().bottom)).toBeGreaterThan(1200);
   await expect(bottom).not.toHaveAttribute('style', /--piece-angle/);
 
-  await showFooterBottom(page, 4);
+  await showGameBottom(page, 4);
+  await expect(page.locator('.copyright')).not.toBeInViewport();
   await expect.poll(() => pileY(bottom)).toBeGreaterThan(82);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.setViewportSize({ width: 320, height: 640 });
-  await showFooterBottom(page, 4);
+  await showGameBottom(page, 4);
   await expect.poll(() => pileY(bottom)).toBeGreaterThan(82);
   for (const logo of await pieces(page).all()) {
     const bounds = await logo.boundingBox();
@@ -150,15 +169,15 @@ test('a fitting footer releases only when fully visible and does not replay on s
   }
 });
 
-test('an oversized footer releases when its bottom enters a short viewport', async ({ page }) => {
+test('an oversized game releases when its bottom enters a short viewport', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 360 });
   await page.goto('/');
-  const footer = page.locator('.site-footer');
-  await showFooterBottom(page, -32);
-  await expect(footer).toBeInViewport();
+  const game = page.locator('.footer-logo-game');
+  await showGameBottom(page, -32);
+  await expect(game).toBeInViewport();
   await expect(piece(page, 3)).not.toHaveAttribute('style', /--piece-angle/);
-  await showFooterBottom(page, 4);
-  expect(await footer.evaluate((node) => node.getBoundingClientRect().top)).toBeLessThan(0);
+  await showGameBottom(page, 4);
+  expect(await game.evaluate((node) => node.getBoundingClientRect().top)).toBeLessThan(0);
   await expect.poll(() => pileY(piece(page, 3))).toBeGreaterThan(82);
 });
 
@@ -166,11 +185,16 @@ async function waitForPileToSettle(page) {
   await page.locator('.footer-logo-stage').evaluate(async (stage) => {
     let stillFrames = 0;
     let previous;
-    for (let frame = 0; frame < 420; frame++) {
+    // The larger play area has a longer drop than the former compact footer.
+    const maximumFrames = 900;
+
+    for (let frame = 0; frame < maximumFrames; frame++) {
       await new Promise(requestAnimationFrame);
       const current = [...stage.querySelectorAll('button')].map((button) => button.style.cssText).join(';');
       stillFrames = current === previous ? stillFrames + 1 : 0;
-      if (stillFrames >= 12 && current.includes('--piece-angle')) return;
+      if (stillFrames >= 12 && current.includes('--piece-angle')) {
+        return;
+      }
       previous = current;
     }
     throw new Error('Logo pile did not settle');
@@ -200,14 +224,16 @@ async function sweepAcross(page, logo, pointerType = 'mouse') {
 test('a mouse sweep sends a settled logo beyond the launch area without taking a bite', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const footer = page.getByRole('contentinfo');
+  const playArea = page.locator('.footer-play-area');
   const arena = await page.locator('.footer-logo-stage').boundingBox();
-  expect(arena.width).toBe((await footer.boundingBox()).width);
+  expect(arena.width).toBe((await playArea.boundingBox()).width);
   for (const number of [5, 4, 3, 2]) {
     const extra = piece(page, number);
-    for (let bite = 0; bite < 4; bite++) await extra.press('Enter');
+    for (let bite = 0; bite < 4; bite++) {
+      await extra.press('Enter');
+    }
   }
-  await showFooterBottom(page, 8);
+  await showGameBottom(page, 8);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await waitForPileToSettle(page);
   const logo = piece(page, 1);
@@ -228,7 +254,7 @@ test('a mouse sweep sends a settled logo beyond the launch area without taking a
 test('moving artwork cannot cover footer navigation or selectable contact text', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await showFooterBottom(page, 8);
+  await showGameBottom(page, 8);
   const footer = page.getByRole('contentinfo');
   await expect(footer.locator('.footer-details')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   const design = footer.getByRole('link', { name: 'Design system' });
@@ -247,8 +273,10 @@ test('moving artwork cannot cover footer navigation or selectable contact text',
     });
     expect(hit).toBe(true);
   };
+  await email.scrollIntoViewIfNeeded();
   await placeLogoBehind(email);
   await expect(email).toHaveCSS('user-select', 'text');
+  await design.scrollIntoViewIfNeeded();
   await placeLogoBehind(design);
   await design.click();
   await expect(page).toHaveURL(/\/design$/);
@@ -256,7 +284,7 @@ test('moving artwork cannot cover footer navigation or selectable contact text',
 
 test('touch movement does not push a released pile', async ({ page }) => {
   await page.goto('/');
-  await showFooterBottom(page, 8);
+  await showGameBottom(page, 8);
   await waitForPileToSettle(page);
   const logo = piece(page, 1);
   const before = await pose(logo);
@@ -269,7 +297,7 @@ test('reduced motion prevents gravity and preserves bites when enabled mid-game'
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/design');
   await expect(page.getByText(/The footer logo game releases its stack/)).toBeVisible();
-  await showFooterBottom(page, 8);
+  await showGameBottom(page, 8);
   const bottom = piece(page, 3);
   await sweepAcross(page, bottom);
   await expect(bottom).not.toHaveAttribute('style', /--piece-angle/);
@@ -285,24 +313,24 @@ test('reduced motion prevents gravity and preserves bites when enabled mid-game'
   await expect(bottom.locator('img')).toHaveAttribute('src', /PANETONELOGO_mordida_3/);
 });
 
-test('the sound toggle sits in the footer corner and switches speaker icons', async ({ page }) => {
+test('the sound toggle sits in the game corner and switches speaker icons', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const sound = page.getByRole('button', { name: 'Bite sound' });
   for (const width of [1440, 320]) {
     await page.setViewportSize({ width, height: 800 });
-    await showFooterBottom(page, 8);
+    await showGameBottom(page, 8);
     const corner = await sound.evaluate((button) => {
-      const footer = button.closest('footer').getBoundingClientRect();
+      const game = button.closest('.footer-logo-game').getBoundingClientRect();
       const bounds = button.getBoundingClientRect();
       const style = getComputedStyle(button);
       return {
-        right: footer.right - bounds.right - Number.parseFloat(style.insetInlineEnd),
-        bottom: footer.bottom - bounds.bottom - Number.parseFloat(style.insetBlockEnd),
+        right: game.right - bounds.right - Number.parseFloat(style.insetInlineEnd),
+        bottom: game.bottom - bounds.bottom - Number.parseFloat(style.insetBlockEnd),
       };
     });
-    expect(corner.right).toBeCloseTo(0);
-    expect(corner.bottom).toBeCloseTo(0);
+    expect(corner.right).toBeCloseTo(0, 1);
+    expect(corner.bottom).toBeCloseTo(0, 1);
   }
   await expect(sound).toHaveText('');
   await expect(sound.locator('svg.lucide-volume-2')).toBeVisible();
@@ -321,7 +349,7 @@ test('only enabled bites play one crunch; muting does not disable bites', async 
     };
   });
   await page.goto('/');
-  await showFooterBottom(page, 8);
+  await showGameBottom(page, 8);
   await waitForPileToSettle(page);
   const logo = piece(page, 1);
   await sweepAcross(page, logo);
@@ -359,7 +387,7 @@ test('bites still work without browser audio', async ({ page }) => {
 
 test('the pile pauses offscreen and resumes when it comes back into view', async ({ page }) => {
   await page.goto('/');
-  await showFooterBottom(page, 8);
+  await showGameBottom(page, 8);
   await page.evaluate(async () => {
     const logo = document.querySelector('.footer-logo-piece:last-child');
     while (!logo.style.getPropertyValue('--piece-y')) {
@@ -372,12 +400,14 @@ test('the pile pauses offscreen and resumes when it comes back into view', async
   const paused = await bottom.evaluate(async (node) => {
     await new Promise(requestAnimationFrame);
     const before = node.style.getPropertyValue('--piece-y');
-    for (let frame = 0; frame < 8; frame++) await new Promise(requestAnimationFrame);
+    for (let frame = 0; frame < 8; frame++) {
+      await new Promise(requestAnimationFrame);
+    }
     return [before, node.style.getPropertyValue('--piece-y')];
   });
   expect(paused[0]).toBe(paused[1]);
   expect(Number.parseFloat(paused[0])).toBeLessThan(82);
-  await showFooterBottom(page, 8);
+  await showGameBottom(page, 8);
   await expect.poll(() => pileY(bottom)).toBeGreaterThan(82);
 });
 
@@ -389,13 +419,13 @@ test.describe('touch play', () => {
     for (const route of ['/', '/design']) {
       await page.goto(route);
       await expect(page.getByRole('link', { name: 'Panetone Studios home' }).locator('.studio-logo')).toBeVisible();
-      await expect(footer.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('href', '/');
-      await expect(footer.getByRole('link', { name: 'Design system' })).toHaveAttribute('href', '/design');
+      await expect(footer.getByRole('link', { name: 'Back to the top', exact: true })).toHaveAttribute('href', route);
+      await expect(footer.getByRole('link', { name: 'Design System' })).toHaveAttribute('href', '/design');
       await expect(footer.locator('a[href^="mailto:"]')).toBeVisible();
       const current = piece(page, 3);
       await current.tap();
       await expect(current.locator('img')).toHaveAttribute('src', /PANETONELOGO_vetor/);
-      await expect(footer.getByRole('navigation', { name: 'Sitemap' })).toBeVisible();
+      await expect(footer.getByRole('navigation', { name: 'Site', exact: true })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     }
   });

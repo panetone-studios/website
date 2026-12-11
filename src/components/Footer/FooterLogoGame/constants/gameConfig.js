@@ -1,7 +1,7 @@
 export const artboard = { width: 911, height: 792 };
 export const pieceWidth = 106;
 export const launchGrid = { columns: 2, rows: 3 };
-export const logoColors = ['cyan', 'cyan', 'magenta', 'magenta', 'ink'];
+export const logoColors = ['cyan', 'cyan', 'magenta', 'magenta', 'yellow'];
 
 // Release the bottom row first so its first bounce has room before the others land.
 export const launchSlots = [

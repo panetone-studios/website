@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { launchSlots } from './constants/gameConfig.js';
-import { canReleaseFooter, getArenaLayout, getWorldPoint, isArenaInViewport } from './helpers/arena.js';
+import { canReleaseGame, getArenaLayout, getWorldPoint, isArenaInViewport } from './helpers/arena.js';
 import { artwork, shuffleColors } from './helpers/artwork.js';
 import { createBiteSound } from './helpers/biteSound.js';
 import { createPile } from './helpers/physics.js';
@@ -23,7 +23,8 @@ export function useFooterLogoGame() {
   useLayoutEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const arena = stage.current;
-    const footer = arena.closest('footer');
+    const gameSection = game.current;
+    const playArea = arena.parentElement;
     const header = document.querySelector('.site-header');
     const launcher = launch.current;
 
@@ -31,13 +32,17 @@ export function useFooterLogoGame() {
     let mouse;
 
     function stopPile() {
-      if (!pile.current) return;
+      if (!pile.current) {
+        return;
+      }
 
       pile.current.destroy();
       pile.current = null;
 
       for (const node of buttons.current) {
-        for (const property of motionProperties) node?.style.removeProperty(property);
+        for (const property of motionProperties) {
+          node?.style.removeProperty(property);
+        }
       }
     }
 
@@ -54,7 +59,9 @@ export function useFooterLogoGame() {
         stopPile();
         return;
       }
-      if (released.current && !pile.current) return;
+      if (released.current && !pile.current) {
+        return;
+      }
 
       const viewport = {
         top: Math.max(0, header?.getBoundingClientRect().bottom ?? 0),
@@ -62,7 +69,7 @@ export function useFooterLogoGame() {
       };
       const visible = !document.hidden && isArenaInViewport(arena.getBoundingClientRect(), viewport);
 
-      if (!released.current && visible && canReleaseFooter(footer.getBoundingClientRect(), viewport)) {
+      if (!released.current && visible && canReleaseGame(gameSection.getBoundingClientRect(), viewport)) {
         const activePieces = buttons.current.flatMap((node, id) => node ? [id] : []);
 
         released.current = true;
@@ -105,7 +112,9 @@ export function useFooterLogoGame() {
       const from = mouse ?? { x: to.x - event.movementX, y: to.y - event.movementY };
 
       mouse = to;
-      if (from.x === to.x && from.y === to.y) return;
+      if (from.x === to.x && from.y === to.y) {
+        return;
+      }
 
       const bounds = arena.getBoundingClientRect();
 
@@ -117,14 +126,17 @@ export function useFooterLogoGame() {
     resize.observe(document.body);
     resize.observe(arena);
     resize.observe(launcher);
-    if (header) resize.observe(header, { box: 'border-box' });
+    resize.observe(gameSection);
+    if (header) {
+      resize.observe(header, { box: 'border-box' });
+    }
 
     window.addEventListener('scroll', checkVisibility, { passive: true });
     window.addEventListener('resize', measure);
     document.addEventListener('visibilitychange', checkVisibility);
     motion.addEventListener('change', checkVisibility);
-    footer.addEventListener('pointermove', sweep, { passive: true });
-    footer.addEventListener('pointerleave', clearPointer);
+    playArea.addEventListener('pointermove', sweep, { passive: true });
+    playArea.addEventListener('pointerleave', clearPointer);
 
     measure();
 
@@ -133,8 +145,8 @@ export function useFooterLogoGame() {
       window.removeEventListener('resize', measure);
       document.removeEventListener('visibilitychange', checkVisibility);
       motion.removeEventListener('change', checkVisibility);
-      footer.removeEventListener('pointermove', sweep);
-      footer.removeEventListener('pointerleave', clearPointer);
+      playArea.removeEventListener('pointermove', sweep);
+      playArea.removeEventListener('pointerleave', clearPointer);
       resize.disconnect();
 
       stopPile();
@@ -148,7 +160,9 @@ export function useFooterLogoGame() {
   }
 
   function moveFocusAfterRemoval(id) {
-    if (document.activeElement !== buttons.current[id]) return;
+    if (document.activeElement !== buttons.current[id]) {
+      return;
+    }
 
     const next = buttons.current.slice(id + 1).find(Boolean);
     const previous = buttons.current.slice(0, id).reverse().find(Boolean);
@@ -171,7 +185,9 @@ export function useFooterLogoGame() {
   }
 
   function toggleSound() {
-    if (soundEnabled) audio.current?.silence();
+    if (soundEnabled) {
+      audio.current?.silence();
+    }
 
     setSoundEnabled(!soundEnabled);
   }

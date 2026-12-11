@@ -1,7 +1,7 @@
 import Markdown from 'react-markdown';
 import { useTranslation } from 'react-i18next';
 import guide from '../../docs/design-system.md?raw';
-import { Button, SectionLabel, StudioMark } from '../components/index.js';
+import { Button, FooterSeparator, SectionLabel, StudioMark } from '../components/index.js';
 
 const swatches = ['paper', 'ink', 'cyan', 'magenta', 'yellow'];
 
@@ -33,6 +33,11 @@ export function DesignPage() {
             <p className="small-text">{t('design.typographySmall')}</p>
             <SectionLabel>JetBrains Mono</SectionLabel>
             <p><code>{'const studio = "Panetone";'}</code></p>
+          </section>
+          <section className="stack specimen surface surface-paper" aria-labelledby="footer-specimen-title">
+            <h3 id="footer-specimen-title">{t('design.footerTitle')}</h3>
+            <p className="secondary-text">{t('design.secondaryExample')}</p>
+            <FooterSeparator />
           </section>
           <div className="split specimen">
             <div className="stack">

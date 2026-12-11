@@ -28,14 +28,14 @@ function isArenaInViewport(arena, viewport) {
   return arena.bottom > viewport.top && arena.top < viewport.bottom;
 }
 
-function canReleaseFooter(footer, viewport) {
+function canReleaseGame(game, viewport) {
   // Allow for fractional pixels at the viewport edge.
   const tolerance = arenaConfig.releaseTolerancePx;
   const usableHeight = viewport.bottom - viewport.top;
-  const fits = footer.height <= usableHeight + tolerance;
-  const bottomVisible = footer.bottom > viewport.top && footer.bottom <= viewport.bottom + tolerance;
+  const fits = game.height <= usableHeight + tolerance;
+  const bottomVisible = game.bottom > viewport.top && game.bottom <= viewport.bottom + tolerance;
 
-  return bottomVisible && (!fits || footer.top >= viewport.top - tolerance);
+  return bottomVisible && (!fits || game.top >= viewport.top - tolerance);
 }
 
-export { canReleaseFooter, getArenaLayout, getWorldPoint, isArenaInViewport };
+export { canReleaseGame, getArenaLayout, getWorldPoint, isArenaInViewport };

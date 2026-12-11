@@ -43,7 +43,9 @@ export function createBiteSound() {
   function silence() {
     generation++;
 
-    for (const source of active) source.stop();
+    for (const source of active) {
+      source.stop();
+    }
     active.clear();
   }
 
@@ -51,12 +53,19 @@ export function createBiteSound() {
     const AudioContext = window.AudioContext ?? window.webkitAudioContext;
     const bite = generation;
 
-    if (!AudioContext) return;
+    if (!AudioContext) {
+      return;
+    }
 
     try {
       context ??= new AudioContext();
-      if (context.state !== 'running') await context.resume();
-      if (bite !== generation || context.state !== 'running') return;
+      if (context.state !== 'running') {
+        await context.resume();
+      }
+
+      if (bite !== generation || context.state !== 'running') {
+        return;
+      }
 
       crunch ??= makeCrunch(context);
       const source = context.createBufferSource();

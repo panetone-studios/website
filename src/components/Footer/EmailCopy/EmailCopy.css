@@ -1,0 +1,48 @@
+.footer-email {
+  inline-size: 100%;
+  color: var(--magenta);
+}
+
+.footer-email-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-half);
+}
+
+.footer-email-row .email-address {
+  min-inline-size: 0;
+  font-family: var(--font-body);
+  font-size: var(--size-heading);
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.footer-copy-button {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  min-inline-size: var(--space-medium);
+  min-block-size: var(--space-medium);
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.footer-copy-button svg {
+  inline-size: var(--space-3);
+  block-size: var(--space-3);
+}
+
+.footer-copy-status:empty {
+  display: none;
+}
+
+@media (width >= 64rem) {
+  .footer-email-row {
+    justify-content: flex-end;
+  }
+}

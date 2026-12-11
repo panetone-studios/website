@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { canReleaseFooter, getArenaLayout, getWorldPoint, isArenaInViewport } from '../src/components/FooterLogoGame/helpers/arena.js';
+import { canReleaseGame, getArenaLayout, getWorldPoint, isArenaInViewport } from '../src/components/Footer/FooterLogoGame/helpers/arena.js';
 
 const viewport = { top: 90, bottom: 800 };
 
@@ -8,13 +8,19 @@ function panel(top, bottom) {
   return { top, bottom, height: bottom - top };
 }
 
-test('the footer must fit below the header before release, unless it is too tall', () => {
-  assert.equal(canReleaseFooter(panel(510, 810), viewport), false);
-  assert.equal(canReleaseFooter(panel(50, 350), viewport), false);
-  assert.equal(canReleaseFooter(panel(500, 800), viewport), true);
-  assert.equal(canReleaseFooter(panel(-100, 810), viewport), false);
-  assert.equal(canReleaseFooter(panel(-100, 800), viewport), true);
-  assert.equal(canReleaseFooter(panel(-800, 90), viewport), false);
+test('the game section must fit below the header before release, unless it is too tall', () => {
+  assert.equal(canReleaseGame(panel(510, 810), viewport), false);
+  assert.equal(canReleaseGame(panel(50, 350), viewport), false);
+  assert.equal(canReleaseGame(panel(500, 800), viewport), true);
+  assert.equal(canReleaseGame(panel(-100, 810), viewport), false);
+  assert.equal(canReleaseGame(panel(-100, 800), viewport), true);
+  assert.equal(canReleaseGame(panel(-800, 90), viewport), false);
+});
+
+test('release tolerates fractional section edges without waiting for the footer bottom', () => {
+  assert.equal(canReleaseGame(panel(89.5, 799.5), viewport), true);
+  assert.equal(canReleaseGame(panel(200, 800.5), viewport), true);
+  assert.equal(canReleaseGame(panel(200, 802), viewport), false);
 });
 
 test('the arena is visible only when it overlaps the usable viewport', () => {

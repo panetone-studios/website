@@ -262,8 +262,15 @@ test('shared labels translate without resetting game progress or changing the em
   const logo = footer.locator('.footer-logo-piece').first();
   await logo.click();
   await expect(logo).toHaveAccessibleName('Panetone logo 1, 3 bites left');
+  const originalColor = await logo.getAttribute('data-color');
+  await footer.getByRole('button', { name: 'Bite sound' }).click();
 
   await chooseLanguage(page, 'Português (Brasil)');
+  await expect(logo).toHaveAttribute('data-color', originalColor);
+  await expect(footer.getByRole('button', { name: 'Som da mordida' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(footer.getByRole('heading', { name: 'dê uma mordida!' })).toBeVisible();
+  await expect(footer.getByRole('link', { name: 'Feito com ❤️ por Er9' })).toHaveAttribute('href', 'https://github.com/erneani');
+  await expect(footer.getByText('© 2026 Panetone Studios', { exact: true })).toHaveCount(1);
   await expect(page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Sobre' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Pular para o conteúdo' })).toHaveAttribute('href', '#main');
   await expect(footer.getByRole('region', { name: 'Contato' }).getByRole('link', { name: /@/ })).toHaveAttribute('href', destination);

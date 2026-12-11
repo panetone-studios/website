@@ -22,18 +22,39 @@
   },
   "game": {
     "region": "Morda os logotipos da Panetone",
-    "prompt": "Dê uma mordida!",
+    "prompt": "Dê uma <accent>mordida</accent>!",
+    "subtitle": "É de graça",
     "piece_one": "Logotipo da Panetone {{number}}, resta {{count}} mordida",
     "piece_other": "Logotipo da Panetone {{number}}, restam {{count}} mordidas",
     "sound": "Som da mordida"
   },
+  "footer": {
+    "backToTop": "Voltar ao topo",
+    "about": "Sobre nós",
+    "manifesto": "Nosso Manifesto",
+    "design": "Sistema de design",
+    "site": "Site",
+    "projects": "Projetos",
+    "copyEmail": "Copiar endereço de e-mail",
+    "copied": "Endereço de e-mail copiado.",
+    "copyFailed": "Não foi possível copiar. Selecione o endereço de e-mail e copie manualmente.",
+    "developer": "Feito com ❤️ por {{name}}"
+  },
   "design": {
+    "footerTitle": "Detalhes do rodapé",
+    "secondaryExample": "O texto secundário permanece legível sobre o papel.",
     "guideLabel": "Guia prático / Sistema de design",
     "guideLanguage": "O guia abaixo está em inglês.",
     "examplesLabel": "Exemplos interativos",
     "examplesTitle": "O sistema em uso.",
     "colorTokens": "Tokens de cor",
-    "colors": { "paper": "Papel", "ink": "Tinta", "cyan": "Ciano", "magenta": "Magenta", "yellow": "Amarelo" },
+    "colors": {
+      "paper": "Papel",
+      "ink": "Tinta",
+      "cyan": "Ciano",
+      "magenta": "Magenta",
+      "yellow": "Amarelo"
+    },
     "splitTitle": "Layout responsivo em duas colunas",
     "splitDescription": "O mesmo layout e os mesmos estilos de rótulo, botão e movimento usados na página inicial.",
     "exampleButton": "Botão de exemplo",

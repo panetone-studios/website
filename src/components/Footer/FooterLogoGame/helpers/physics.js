@@ -39,7 +39,9 @@ function getSweep(from, to) {
   const dy = to.y - from.y;
   const distance = Math.hypot(dx, dy);
 
-  if (distance < sweepConfig.minimumTravel) return null;
+  if (distance < sweepConfig.minimumTravel) {
+    return null;
+  }
 
   return {
     direction: { x: dx / distance, y: dy / distance },
@@ -76,7 +78,9 @@ function createPieceBody(id, { x, y }) {
     frictionAir,
   });
 
-  if (launchSlots[id].releaseStep > 0) Body.setStatic(body, true);
+  if (launchSlots[id].releaseStep > 0) {
+    Body.setStatic(body, true);
+  }
 
   return body;
 }
@@ -153,15 +157,21 @@ function createPile(pieces, layout, render) {
     if (
       Math.abs(next.width - size.width) < resizeTolerance &&
       Math.abs(next.height - size.height) < resizeTolerance
-    ) return;
+    ) {
+      return;
+    }
 
-    for (const wall of walls) Composite.remove(engine.world, wall);
+    for (const wall of walls) {
+      Composite.remove(engine.world, wall);
+    }
 
     for (const [id, body] of bodies) {
       const position = body.isStatic ? next.starts[id] : getResizedPosition(body, size, next);
 
       Body.setPosition(body, position);
-      if (!body.isStatic) Sleeping.set(body, false);
+      if (!body.isStatic) {
+        Sleeping.set(body, false);
+      }
     }
 
     size = { width: next.width, height: next.height };
@@ -173,18 +183,24 @@ function createPile(pieces, layout, render) {
   }
 
   function sweep(from, to) {
-    if (!playing) return;
+    if (!playing) {
+      return;
+    }
 
     const motion = getSweep(from, to);
 
-    if (!motion) return;
+    if (!motion) {
+      return;
+    }
 
     const active = [...bodies.values()].filter((body) => !body.isStatic);
     const alreadyUnderPointer = new Set(Query.point(active, from));
     const hits = Query.ray(active, from, to, sweepConfig.rayWidth).map(({ body }) => body);
 
     for (const body of hits) {
-      if (alreadyUnderPointer.has(body)) continue;
+      if (alreadyUnderPointer.has(body)) {
+        continue;
+      }
 
       const nudge = getNudge(body, from, motion);
 
@@ -197,12 +213,16 @@ function createPile(pieces, layout, render) {
   }
 
   function remove(id) {
-    if (!bodies.has(id)) return;
+    if (!bodies.has(id)) {
+      return;
+    }
 
     Composite.remove(engine.world, bodies.get(id));
     bodies.delete(id);
 
-    for (const body of bodies.values()) Sleeping.set(body, false);
+    for (const body of bodies.values()) {
+      Sleeping.set(body, false);
+    }
 
     schedule();
   }

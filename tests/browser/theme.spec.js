@@ -35,7 +35,29 @@ test('shared surface pairs meet AA and have visible focus outlines', async ({ pa
     await expect(button).toBeFocused();
     await expect(button).toHaveCSS('outline-style', 'solid');
     await expect(button).toHaveCSS('outline-width', '3px');
-    const rgb = tokens[name === 'ink' ? 'paper' : 'ink'].slice(1).match(/../g).map((x) => parseInt(x, 16));
+    const textToken = name === 'ink' || name === 'cyan' ? 'paper' : 'ink';
+    const rgb = tokens[textToken].slice(1).match(/../g).map((x) => parseInt(x, 16));
     await expect(button).toHaveCSS('outline-color', `rgb(${rgb.join(', ')})`);
   }
+});
+
+test('secondary ink meets AA on the paper game surface', async ({ page }) => {
+  await page.goto('/');
+  const tokens = await page.locator('.footer-logo-game').evaluate((node) => {
+    const style = getComputedStyle(node);
+    return {
+      secondary: getComputedStyle(node.querySelector('.secondary-text')).color,
+      paper: style.getPropertyValue('--paper').trim(),
+    };
+  });
+
+  const [red, green, blue, alpha] = tokens.secondary.match(/[\d.]+/g).map(Number);
+  const paperChannels = tokens.paper.match(/[\da-f]{2}/gi).map((channel) => parseInt(channel, 16));
+  const compositeChannels = [red, green, blue].map((channel, index) => (
+    Math.round(channel * alpha + paperChannels[index] * (1 - alpha)).toString(16).padStart(2, '0')
+  ));
+  const secondaryColor = `#${compositeChannels.join('')}`;
+  const contrast = (luminance(tokens.paper) + 0.05) / (luminance(secondaryColor) + 0.05);
+  expect(contrast).toBeGreaterThanOrEqual(4.5);
+  await expect(page.locator('.footer-game-controls .secondary-text')).toHaveText('It’s free');
 });

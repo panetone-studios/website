@@ -1,0 +1,8 @@
+.footer-separator {
+  display: grid;
+  inline-size: 100%;
+}
+
+.footer-separator > div {
+  block-size: var(--footer-stripe-height);
+}

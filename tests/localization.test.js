@@ -53,3 +53,17 @@ test('locale preference tolerates denied browser storage', () => {
   assert.equal(readStoredLocale(storage), 'en-US');
   assert.doesNotThrow(() => storeLocale('pt-BR', storage));
 });
+
+test('footer introduction, copy feedback, and credit are localized with stable identity', () => {
+  const english = createI18n('en-US');
+  const portuguese = createI18n('pt-BR');
+
+  assert.equal(english.t('game.prompt'), 'Take a <accent>bite</accent>!');
+  assert.equal(english.t('game.subtitle'), 'It’s free');
+  assert.equal(portuguese.t('game.prompt'), 'Dê uma <accent>mordida</accent>!');
+  assert.equal(portuguese.t('game.subtitle'), 'É de graça');
+  assert.equal(english.t('footer.developer', { name: 'Er9' }), 'Made with ❤️ by Er9');
+  assert.equal(portuguese.t('footer.developer', { name: 'Er9' }), 'Feito com ❤️ por Er9');
+  assert.equal(english.t('footer.copied'), 'Email address copied.');
+  assert.match(portuguese.t('footer.copyFailed'), /copie manualmente/);
+});

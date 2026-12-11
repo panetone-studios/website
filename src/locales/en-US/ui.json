@@ -22,12 +22,27 @@
   },
   "game": {
     "region": "Bite the Panetone logos",
-    "prompt": "Take a bite!",
+    "prompt": "Take a <accent>bite</accent>!",
+    "subtitle": "It’s free",
     "piece_one": "Panetone logo {{number}}, {{count}} bite left",
     "piece_other": "Panetone logo {{number}}, {{count}} bites left",
     "sound": "Bite sound"
   },
+  "footer": {
+    "backToTop": "Back to the top",
+    "about": "About us",
+    "manifesto": "Our Manifesto",
+    "design": "Design System",
+    "site": "Site",
+    "projects": "Projects",
+    "copyEmail": "Copy email address",
+    "copied": "Email address copied.",
+    "copyFailed": "Couldn't copy. Select the email address and copy it manually.",
+    "developer": "Made with ❤️ by {{name}}"
+  },
   "design": {
+    "footerTitle": "Footer details",
+    "secondaryExample": "Secondary text stays readable on paper.",
     "guideLabel": "Field guide / Design system",
     "guideLanguage": "The written guide is in English.",
     "examplesLabel": "Live specimens",

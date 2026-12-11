@@ -1,7 +1,8 @@
 export { Button } from './Button/index.js';
-export { Copyright } from './Copyright/index.js';
+export { Copyright } from './Footer/Copyright/index.js';
 export { CurrentWork } from './CurrentWork/index.js';
 export { Footer } from './Footer/index.js';
+export { FooterSeparator } from './Footer/FooterSeparator/index.js';
 export { Header } from './Header/index.js';
 export { LanguageSelector } from './LanguageSelector/index.js';
 export { Logo } from './Logo/index.js';

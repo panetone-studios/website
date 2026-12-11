@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { studio } from "../../content.js";
 import { Header } from "../Header/index.js";
 import { Footer } from "../Footer/index.js";
-import { Copyright } from "../Copyright/index.js";
 
 export function SiteShell() {
   const { t, i18n } = useTranslation();
@@ -46,7 +45,6 @@ export function SiteShell() {
       <Header />
       <Outlet />
       <Footer />
-      <Copyright />
     </>
   );
 }

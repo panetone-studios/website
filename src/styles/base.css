@@ -6,23 +6,40 @@
   --yellow: #f6da1d;
   --surface: var(--paper);
   --text: var(--ink);
+  --text-secondary: rgb(23 22 22 / 75%);
+  --border-secondary: rgb(23 22 22 / 25%);
   --font-body: "Bricolage Grotesque", system-ui, sans-serif;
   --font-label: "JetBrains Mono", ui-monospace, monospace;
   --font-display: "Bricolage Grotesque", system-ui, sans-serif;
   --font-small: inter, system-ui, sans-serif;
   --size-label: 0.8125rem;
   --size-body: 1rem;
+  --size-small: 0.875rem;
+  --size-subheading: 1.5rem;
+  --size-heading: 2rem;
+  --size-game-title: 4rem;
+  --size-game-title-mobile: 3rem;
   --size-lead: clamp(1.1rem, 2vw, 1.35rem);
   --size-title: clamp(2.4rem, 7vw, 5.75rem);
   --size-hero: clamp(2.75rem, 9.8vw, 8.5rem);
   --space-1: 0.375rem;
   --space-compact: 8px;
+  --space-half: 0.5rem;
+  --space-unit: 1rem;
+  --space-medium: 1.5rem;
+  --space-large: 3rem;
+  --space-game: 4rem;
   --space-2: 0.75rem;
   --space-3: 1.25rem;
   --space-4: 2rem;
   --space-5: clamp(2.5rem, 6vw, 5rem);
   --space-6: clamp(3.5rem, 9vw, 8rem);
-  --gutter: clamp(1rem, 4vw, 4rem);
+  --gutter: clamp(1rem, 5.56vw, 5rem);
+  --footer-content-inset: 2rem;
+  --footer-stripe-height: 0.3125rem;
+  --border-thin: 1px;
+  --footer-logo-size: min(clamp(5rem, 15vw, 15rem), 25vw);
+  --footer-play-space: clamp(5rem, 8vw, 8rem);
   --page-width: 90rem;
   --measure: 55ch;
   --rule: 2px;
@@ -84,7 +101,6 @@ svg {
 }
 
 .surface-paper,
-.surface-cyan,
 .surface-magenta,
 .surface-yellow {
   --text: var(--ink);
@@ -101,6 +117,7 @@ svg {
 
 .surface-cyan {
   --surface: var(--cyan);
+  --text: var(--paper);
 }
 
 .surface-magenta {
@@ -120,6 +137,12 @@ svg {
   inline-size: min(100%, var(--page-width));
   padding-inline: var(--gutter);
   margin-inline: auto;
+}
+
+@media (width >= 64rem) {
+  :root {
+    --gutter: 5rem;
+  }
 }
 
 .section-space {
@@ -166,6 +189,14 @@ svg {
   font-family: var(--font-small);
   font-size: var(--size-label);
   line-height: 1.5;
+}
+
+.secondary-text {
+  color: var(--text-secondary);
+}
+
+.text-cyan {
+  color: var(--cyan);
 }
 
 code,

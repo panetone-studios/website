@@ -8,8 +8,11 @@
 @import url("./components/Header/Header.css");
 @import url("./components/LanguageSelector/LanguageSelector.css");
 @import url("./components/Footer/Footer.css");
-@import url("./components/FooterLogoGame/FooterLogoGame.css");
-@import url("./components/Copyright/Copyright.css");
+@import url("./components/Footer/FooterContent/FooterContent.css");
+@import url("./components/Footer/FooterSeparator/FooterSeparator.css");
+@import url("./components/Footer/EmailCopy/EmailCopy.css");
+@import url("./components/Footer/FooterLogoGame/FooterLogoGame.css");
+@import url("./components/Footer/Copyright/Copyright.css");
 @import url("./components/StudioMark/StudioMark.css");
 @import url("./components/CurrentWork/CurrentWork.css");
 @import url("./pages/landing.css");

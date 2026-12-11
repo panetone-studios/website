@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test';
 test('both routes share the inline header logo and footer logo game', async ({ page }) => {
   for (const route of ['/', '/design']) {
     await page.goto(route);
+    await expect(page.getByRole('contentinfo')).toHaveCount(1);
+    await expect(page.getByRole('contentinfo').getByText('© 2026 Panetone Studios', { exact: true })).toHaveCount(1);
     const home = page.getByRole('banner').getByRole('link', { name: 'Panetone Studios home' });
     await expect(home).toHaveAttribute('href', '/');
     await expect(home.locator('svg')).toHaveCSS('height', '50px');
@@ -22,7 +24,7 @@ test('home and design render when opened directly', async ({ page }) => {
   expect((await page.reload()).status()).toBe(200);
   await expect(designTitle).toBeVisible();
   await page.goto('/');
-  await page.getByRole('navigation', { name: 'Sitemap' }).getByRole('link', { name: 'Design system' }).click();
+  await page.getByRole('navigation', { name: 'Site', exact: true }).getByRole('link', { name: 'Design system' }).click();
   await expect(page).toHaveURL(/\/design$/);
   await expect(designTitle).toBeVisible();
 });
@@ -104,7 +106,7 @@ for (const [width, stacked] of [[320, true], [768, true], [1440, false]]) {
     await page.setViewportSize({ width, height: 720 });
     await page.goto('/');
     const footer = page.getByRole('contentinfo');
-    const sitemap = footer.getByRole('navigation', { name: 'Sitemap' });
+    const sitemap = footer.getByRole('navigation', { name: 'Site', exact: true });
     const game = footer.getByRole('region', { name: 'Bite the Panetone logos' });
     const contact = footer.getByRole('region', { name: 'Contact' });
     const copyright = page.getByText('© 2026 Panetone Studios', { exact: true });
@@ -113,24 +115,24 @@ for (const [width, stacked] of [[320, true], [768, true], [1440, false]]) {
     const navBox = await sitemap.boundingBox();
     const gameBox = await game.boundingBox();
     const contactBox = await contact.boundingBox();
+    expect(gameBox.y + gameBox.height).toBeLessThan(navBox.y);
+
     if (stacked) {
       expect(contactBox.y).toBeGreaterThan(navBox.y + navBox.height);
-      expect(gameBox.y).toBeGreaterThan(contactBox.y + contactBox.height);
-      expect(gameBox.x).toBeCloseTo(navBox.x);
+      const gutter = await footer.evaluate((node) => parseFloat(getComputedStyle(node.querySelector('.container')).paddingLeft));
+      expect(gameBox.x + gutter).toBeCloseTo(navBox.x, 1);
     } else {
       expect(contactBox.x).toBeGreaterThan(navBox.x + navBox.width);
-      expect(gameBox.x).toBeGreaterThan(contactBox.x + contactBox.width);
-      const rowEnd = await footer.locator('.footer-row').evaluate((row) => (
-        row.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(row).paddingBlockEnd)
-      ));
-      expect(gameBox.y + gameBox.height).toBeCloseTo(rowEnd, 0);
+      const information = await footer.locator('.footer-details').boundingBox();
+      expect(contactBox.x + contactBox.width).toBeCloseTo(information.x + information.width - 32, 0);
     }
     await expect(footer).toHaveCSS('transform', 'none');
     const footerBox = await footer.boundingBox();
     const aboutBox = await page.locator('#about').boundingBox();
     const copyrightBox = await page.locator('.copyright').boundingBox();
     expect(footerBox.y).toBeCloseTo(aboutBox.y + aboutBox.height, 0);
-    expect(copyrightBox.y).toBeCloseTo(footerBox.y + footerBox.height, 0);
+    expect(copyrightBox.y + copyrightBox.height).toBeCloseTo(footerBox.y + footerBox.height, 0);
+    expect(copyrightBox.y).toBeGreaterThan(contactBox.y + contactBox.height);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }
@@ -141,8 +143,12 @@ test.describe('landscape phone footer', () => {
   test('stacks the footer on wider landscape phones', async ({ page }) => {
     await page.goto('/');
     const footer = page.getByRole('contentinfo');
-    await expect(footer.locator('.footer-row')).toHaveCSS('flex-direction', 'column');
-    await expect(footer.locator('.footer-details')).toHaveCSS('flex-direction', 'column');
+    const columns = await footer.locator('.footer-column').all();
+    expect(columns).toHaveLength(3);
+
+    const boxes = await Promise.all(columns.map((column) => column.boundingBox()));
+    expect(boxes[1].y).toBeGreaterThan(boxes[0].y + boxes[0].height);
+    expect(boxes[2].y).toBeGreaterThan(boxes[1].y + boxes[1].height);
     await expect(footer.getByRole('button', { name: 'Bite sound' })).toBeVisible();
   });
 });
@@ -155,12 +161,14 @@ test('skip link moves focus to main', async ({ page }) => {
   await expect(page.getByRole('main')).toBeFocused();
 });
 
-test('header and sitemap link to all homepage sections from both routes', async ({ page }) => {
+test('header and footer link to all homepage sections from both routes', async ({ page }) => {
   for (const path of ['/', '/design']) {
-    for (const nav of ['Primary', 'Sitemap']) {
+    for (const nav of ['Primary', 'footer']) {
       for (const [name, id] of [['HexaBit', 'hex'], ['About', 'about']]) {
         await page.goto(path);
-        await page.getByRole('navigation', { name: nav }).getByRole('link', { name, exact: true }).click();
+        const scope = nav === 'footer' ? page.getByRole('contentinfo') : page.getByRole('navigation', { name: nav });
+        const linkName = nav === 'footer' && name === 'About' ? 'About us' : name;
+        await scope.getByRole('link', { name: linkName, exact: true }).click();
         await expect(page).toHaveURL(new RegExp(`/#${id}$`));
         await expect(page.locator(`#${id}`)).toBeFocused();
       }
@@ -175,14 +183,14 @@ test('keyboard navigation shows focus in header and footer', async ({ page }) =>
     ...await page.locator('header a').all(),
     page.getByRole('combobox', { name: 'Language English' }),
     page.getByRole('button', { name: 'Example button' }),
-    ...await page.locator('footer a').all(),
+    ...await page.locator('footer a, footer button').all(),
   ];
   for (const control of controls) {
     await page.keyboard.press('Tab');
     await expect(control).toBeFocused();
     await expect(control).toHaveCSS('outline-style', 'solid');
   }
-  await page.getByRole('navigation', { name: 'Sitemap' }).getByRole('link', { name: 'Design system' }).focus();
+  await page.getByRole('navigation', { name: 'Site', exact: true }).getByRole('link', { name: 'Design system' }).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/design$/);
 });
