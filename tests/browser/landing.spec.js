@@ -7,7 +7,10 @@ test('the studio comes first and HexaBit needs no placeholder media', async ({ p
   await expect(sections.nth(1).getByRole('heading')).toHaveText('HexaBit');
   await expect(sections.nth(1)).toContainText('HexaBit is the game we’re making now');
   await expect(sections.nth(1).locator('img, video, iframe')).toHaveCount(0);
-  await expect(sections.nth(2)).toContainText('exists to create art through games');
+  await expect(page.locator('#about')).toContainText('exists to create art through games');
+  await expect(page.locator('#athid').getByRole('heading')).toHaveText('ATHID');
+  await expect(page.locator('#zumbizim').getByRole('heading')).toHaveText('Zumbizim');
+  await expect(page.locator('#manifesto').getByRole('heading')).toHaveText('Our Manifesto');
 });
 
 test('the ticker loops IN PROGRESS to the left without controls', async ({ page }) => {
@@ -39,6 +42,7 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
       await expect(page.locator('.ticker-track').getByText('IN PROGRESS').first()).toBeVisible();
     }
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.getByRole('button', { name: 'Projects', exact: true }).click();
     await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'HexaBit' }).click();
     await expect(page.locator('#hex')).toBeFocused();
   });

@@ -61,3 +61,27 @@ test('secondary ink meets AA on the paper game surface', async ({ page }) => {
   expect(contrast).toBeGreaterThanOrEqual(4.5);
   await expect(page.locator('.footer-game-controls .secondary-text')).toHaveText('It’s free');
 });
+
+test('the scrolled header has an AA deep-cyan pair without changing the shared cyan accent', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.evaluate(() => window.scrollTo(0, 100));
+
+  const header = page.getByRole('banner');
+  await expect(header).toHaveAttribute('data-scrolled', 'true');
+
+  const tokens = await header.evaluate((node) => {
+    const style = getComputedStyle(node);
+
+    return {
+      background: style.getPropertyValue('--header-background-scrolled').trim(),
+      paper: style.getPropertyValue('--paper').trim(),
+      cyan: getComputedStyle(document.documentElement).getPropertyValue('--cyan').trim(),
+    };
+  });
+  const contrast = (luminance(tokens.paper) + 0.05) / (luminance(tokens.background) + 0.05);
+
+  expect(contrast).toBeGreaterThanOrEqual(4.5);
+  expect(tokens.cyan).toBe('#1f99cb');
+  await expect(header.locator('.header-surface')).toHaveCSS('background-color', 'rgb(8, 119, 157)');
+});

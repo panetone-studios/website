@@ -1,33 +1,39 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { studio } from "../../content.js";
-import { locales } from "../../locales/preference.js";
+import { ContactSparkles } from "../ContactSparkles/index.js";
 import { LanguageSelector } from "../LanguageSelector/index.js";
 import { Logo } from "../Logo/index.js";
 import { SectionLinks } from "../SectionLinks/index.js";
+import { MobileMenu } from "../MobileMenu/index.js";
 
 export function Header() {
   const { t } = useTranslation();
+  const location = useLocation();
   const ref = useRef(null);
   const [scrolled, setScrolled] = useState(() => window.scrollY > 0);
 
   useLayoutEffect(() => {
     const header = ref.current;
     const root = document.documentElement;
+    const measure = () => {
+      const rowHeight = header.querySelector(".nav-row").getBoundingClientRect().height;
+      const rulesHeight = header.querySelector(".header-rules").getBoundingClientRect().height;
 
-    const measure = () =>
-      root.style.setProperty(
-        "--header-height",
-        `${header.getBoundingClientRect().height}px`,
-      );
+      root.style.setProperty("--header-height", `${rowHeight + rulesHeight}px`);
+    };
+    const onScroll = () => {
+      const hasScrolled = window.scrollY > 0;
+
+      setScrolled(hasScrolled);
+    };
 
     measure();
+    onScroll();
 
     const observer = new ResizeObserver(measure);
-    observer.observe(header, { box: "border-box" });
-
-    const onScroll = () => setScrolled(window.scrollY > 0);
+    observer.observe(header.querySelector(".nav-row"));
     window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
@@ -37,29 +43,29 @@ export function Header() {
     };
   }, []);
 
+  const navigation = (
+    <>
+      <SectionLinks />
+      <div className="header-actions">
+        <Link className="nav-link header-contact" to="#contact">
+          <span className="header-contact-label">
+            {t("navigation.contact")}
+            <ContactSparkles active={!scrolled} />
+          </span>
+        </Link>
+        <LanguageSelector />
+      </div>
+    </>
+  );
+
   return (
-    <header
-      ref={ref}
-      className="site-header"
-      data-scrolled={scrolled}
-    >
-      <div className="header-surface surface surface-cyan">
+    <header ref={ref} className="site-header" data-scrolled={scrolled}>
+      <div className="header-surface">
         <div className="container nav-row">
-          <Link to="/" className="header-home" aria-label={t('navigation.studioHome', { studio: studio.name })}>
+          <Link to="/" className="header-home" aria-label={t("navigation.studioHome", { studio: studio.name })}>
             <Logo />
           </Link>
-          <nav className="nav-links" aria-label={t('navigation.primary')}>
-            <SectionLinks />
-            <div className="header-actions">
-              <Link className="nav-link header-contact" to="#contact">
-                <span>{t('navigation.contact')}</span>
-                {locales.map(({ id }) => (
-                  <span className="nav-link-reserve" aria-hidden="true" key={id}>{t('navigation.contact', { lng: id })}</span>
-                ))}
-              </Link>
-              <LanguageSelector />
-            </div>
-          </nav>
+          <MobileMenu navigationKey={location.key}>{navigation}</MobileMenu>
         </div>
       </div>
       <div className="header-rules" aria-hidden="true">

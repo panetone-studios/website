@@ -53,6 +53,13 @@
   --focus-gap: 4px;
   --motion-reveal: 650ms;
   --motion-header: 180ms;
+  --header-logo-expanded: 8rem;
+  --header-logo-compact: 3.125rem;
+  --header-padding-expanded: var(--space-medium);
+  --header-padding-compact: var(--space-2);
+  --header-rule-height: 0.3125rem;
+  --header-touch-size: 2.75rem;
+  --header-space: calc(var(--header-logo-expanded) + var(--header-padding-expanded) * 2 + var(--header-rule-height) * 3);
   --header-height: 0px;
 
   font-family: var(--font-body);
@@ -149,14 +156,23 @@ svg {
   padding-block: var(--space-6);
 }
 
+@media (width >= 75rem) {
+  :root {
+    --header-padding-expanded: var(--space-large);
+    --header-padding-compact: var(--space-medium);
+  }
+}
+
 .stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   align-content: start;
 }
 
 .split {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   align-items: center;
 }
@@ -183,6 +199,7 @@ svg {
 .lead {
   font-size: var(--size-lead);
   max-inline-size: var(--measure);
+  overflow-wrap: anywhere;
 }
 
 .small-text {

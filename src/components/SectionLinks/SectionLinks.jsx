@@ -1,19 +1,18 @@
-import { Link } from 'react-router';
-import { useTranslation } from 'react-i18next';
-import { hex } from '../../content.js';
-import { locales } from '../../locales/preference.js';
+import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
+import { ProjectsMenu } from "../ProjectsMenu/index.js";
 
 export function SectionLinks() {
   const { t } = useTranslation();
+
   return (
     <>
-      <Link to="/#hex">{hex.name}</Link>
-      <Link className="nav-link" to="/#about">
-        <span>{t('navigation.about')}</span>
-        {locales.map(({ id }) => (
-          <span className="nav-link-reserve" aria-hidden="true" key={id}>{t('navigation.about', { lng: id })}</span>
-        ))}
-      </Link>
+      <ProjectsMenu />
+      {[['about', '/#about'], ['manifesto', '/#manifesto']].map(([key, href]) => (
+        <Link className="nav-link" key={key} to={href}>
+          <span>{t(`navigation.${key}`)}</span>
+        </Link>
+      ))}
     </>
   );
 }

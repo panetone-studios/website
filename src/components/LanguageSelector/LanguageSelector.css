@@ -2,31 +2,26 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  align-self: stretch;
+  align-self: flex-start;
   min-inline-size: 24px;
-  min-block-size: 24px;
+  max-inline-size: 100%;
+  min-block-size: var(--header-touch-size);
   padding-inline: var(--space-compact);
   border: 0;
   border-radius: var(--button-radius);
   font: inherit;
   font-family: var(--font-label);
-  color: var(--ink);
+  color: inherit;
   background: transparent;
   text-decoration: none;
   cursor: pointer;
 }
 
 .language-selector-codes {
-  display: inline-grid;
+  display: inline-block;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   text-align: end;
-}
-
-.language-selector-codes > span {
-  grid-area: 1 / 1;
-}
-
-.language-selector-codes > [data-current="false"] {
-  visibility: hidden;
 }
 
 .language-selector svg {
@@ -36,7 +31,7 @@
   rotate: 0deg;
 }
 
-.language-selector[data-state="open"] svg {
+.language-selector[data-state="open"] svg:not(.language-symbol) {
   rotate: 180deg;
 }
 

@@ -7,7 +7,7 @@ test('both routes share the inline header logo and footer logo game', async ({ p
     await expect(page.getByRole('contentinfo').getByText('© 2026 Panetone Studios', { exact: true })).toHaveCount(1);
     const home = page.getByRole('banner').getByRole('link', { name: 'Panetone Studios home' });
     await expect(home).toHaveAttribute('href', '/');
-    await expect(home.locator('svg')).toHaveCSS('height', '50px');
+    await expect(home.locator('svg')).toHaveCSS('height', '128px');
     await expect(home.locator('svg path').first()).toBeAttached();
     await expect(home).toHaveText('');
     const game = page.getByRole('contentinfo').getByRole('region', { name: 'Bite the Panetone logos' });
@@ -39,9 +39,11 @@ test('fixed header changes surface and direct hashes clear it', async ({ page })
   await expect(header).toHaveCSS('position', 'fixed');
   await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   const surface = header.locator('.header-surface');
-  await expect(surface.locator('.nav-row')).toHaveCSS('padding', '12px 20px');
+  await expect(surface.locator('.nav-row')).toHaveCSS('padding-block-start', '12px');
+  const gutter = await page.locator('.hero').evaluate((node) => getComputedStyle(node).paddingInlineStart);
+  await expect(surface.locator('.nav-row')).toHaveCSS('padding-inline-start', gutter);
   await expect(surface).toHaveCSS('transition-duration', '0s');
-  const cyan = await surface.evaluate((node) => `rgb(${getComputedStyle(node).getPropertyValue('--cyan').trim().slice(1).match(/../g).map((value) => parseInt(value, 16)).join(', ')})`);
+  const cyan = await surface.evaluate((node) => `rgb(${getComputedStyle(node).getPropertyValue('--header-background-scrolled').trim().slice(1).match(/../g).map((value) => parseInt(value, 16)).join(', ')})`);
   await expect(surface).toHaveCSS('background-color', cyan);
   const ink = await page.locator('#hex').evaluate((node) => getComputedStyle(node).backgroundColor);
   const rules = header.locator('.header-rule');
@@ -90,15 +92,14 @@ test('header rules grow from the left and reach full width in sequence', async (
     expect(frame[index].width).toBe(width);
     if (index < 2) {
       expect(frame[index + 1].x).toBe(x);
-      expect(frame[index + 1].width).toBeGreaterThan(0);
-      expect(frame[index + 1].width).toBeLessThan(width);
+      expect(frame[index + 1].width).toBe(0);
     }
   }
   const finish = staggered.at(-1);
   expect(finish.map((rule) => rule.width)).toEqual([width, width, width]);
   expect(finish[0].bottom).toBe(finish[1].top);
   expect(finish[1].bottom).toBe(finish[2].top);
-  expect((await header.boundingBox()).height).toBe(height);
+  await expect.poll(async () => (await header.boundingBox()).height).toBeLessThan(height);
 });
 
 for (const [width, stacked] of [[320, true], [768, true], [1440, false]]) {
@@ -128,9 +129,9 @@ for (const [width, stacked] of [[320, true], [768, true], [1440, false]]) {
     }
     await expect(footer).toHaveCSS('transform', 'none');
     const footerBox = await footer.boundingBox();
-    const aboutBox = await page.locator('#about').boundingBox();
+    const manifestoBox = await page.locator('#manifesto').boundingBox();
     const copyrightBox = await page.locator('.copyright').boundingBox();
-    expect(footerBox.y).toBeCloseTo(aboutBox.y + aboutBox.height, 0);
+    expect(footerBox.y).toBeCloseTo(manifestoBox.y + manifestoBox.height, 0);
     expect(copyrightBox.y + copyrightBox.height).toBeCloseTo(footerBox.y + footerBox.height, 0);
     expect(copyrightBox.y).toBeGreaterThan(contactBox.y + contactBox.height);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -164,11 +165,14 @@ test('skip link moves focus to main', async ({ page }) => {
 test('header and footer link to all homepage sections from both routes', async ({ page }) => {
   for (const path of ['/', '/design']) {
     for (const nav of ['Primary', 'footer']) {
-      for (const [name, id] of [['HexaBit', 'hex'], ['About', 'about']]) {
+      for (const [name, id] of [['HexaBit', 'hex'], ['ATHID', 'athid'], ['Zumbizim', 'zumbizim'], ['About us', 'about'], ['Our Manifesto', 'manifesto']]) {
         await page.goto(path);
         const scope = nav === 'footer' ? page.getByRole('contentinfo') : page.getByRole('navigation', { name: nav });
-        const linkName = nav === 'footer' && name === 'About' ? 'About us' : name;
-        await scope.getByRole('link', { name: linkName, exact: true }).click();
+        if (nav === 'Primary' && ['hex', 'athid', 'zumbizim'].includes(id)) {
+          await scope.getByRole('button', { name: 'Projects', exact: true }).click();
+        }
+
+        await scope.getByRole('link', { name, exact: true }).click();
         await expect(page).toHaveURL(new RegExp(`/#${id}$`));
         await expect(page.locator(`#${id}`)).toBeFocused();
       }
@@ -180,7 +184,9 @@ test('keyboard navigation shows focus in header and footer', async ({ page }) =>
   await page.goto('/design');
   const controls = [
     page.getByRole('link', { name: 'Skip to content' }),
-    ...await page.locator('header a').all(),
+    page.locator('.header-home'),
+    page.getByRole('button', { name: 'Projects', exact: true }),
+    ...await page.locator('header nav a:visible').all(),
     page.getByRole('combobox', { name: 'Language English' }),
     page.getByRole('button', { name: 'Example button' }),
     ...await page.locator('footer a, footer button').all(),

@@ -1,0 +1,64 @@
+.projects-menu {
+  position: relative;
+}
+
+.projects-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.projects-trigger svg {
+  inline-size: var(--space-unit);
+  block-size: var(--space-unit);
+}
+
+.projects-trigger[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+
+.projects-options {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: calc(100% + var(--space-compact));
+  inset-inline-start: 0;
+  min-inline-size: 100%;
+  padding: var(--space-half);
+  margin: 0;
+  border: var(--rule) solid var(--ink);
+  border-radius: var(--button-radius);
+  color: var(--ink);
+  background: var(--paper);
+  list-style: none;
+}
+
+.site-header .projects-options a {
+  display: block;
+  padding: var(--space-compact) var(--space-2);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.site-header .projects-options a:is(:hover, :focus-visible) {
+  color: var(--ink);
+  background: var(--yellow);
+}
+
+@media (width < 75rem) {
+  .mobile-menu-panel .projects-options {
+    position: static;
+    margin-block-start: var(--space-half);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .projects-trigger svg {
+    transition: rotate var(--motion-header) ease;
+  }
+}

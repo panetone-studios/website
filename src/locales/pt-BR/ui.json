@@ -3,7 +3,11 @@
     "primary": "Principal",
     "home": "Início",
     "studioHome": "Página inicial da {{studio}}",
-    "about": "Sobre",
+    "about": "Sobre nós",
+    "projects": "Projetos",
+    "manifesto": "Nosso Manifesto",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
     "contact": "Contato",
     "design": "Sistema de design",
     "sitemap": "Mapa do site",
@@ -18,7 +22,11 @@
   "landing": {
     "project": "01 / Projeto em destaque",
     "about": "02 / Sobre o estúdio",
-    "status": "EM ANDAMENTO"
+    "status": "EM ANDAMENTO",
+    "upcomingProject": "Próximo projeto",
+    "projectPlaceholder": "Estamos criando algo novo. Em breve, mais sobre {{project}}.",
+    "manifestoLabel": "Nossos princípios",
+    "manifestoPlaceholder": "Nosso manifesto está tomando forma. Em breve, compartilharemos as ideias por trás dos nossos jogos."
   },
   "game": {
     "region": "Morda os logotipos da Panetone",

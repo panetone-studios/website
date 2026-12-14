@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { openNavigation } from './helpers/navigation.js';
 
 function languageControl(page) {
   return page.getByRole('combobox', { name: /^(Language|Idioma) / });
 }
 
 async function chooseLanguage(page, name) {
+  await openNavigation(page);
   await languageControl(page).click();
   await page.getByRole('option', { name, exact: true }).click();
 }
@@ -16,11 +18,13 @@ for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
+    await openNavigation(page);
     const trigger = languageControl(page);
     await expect(trigger).toHaveCSS("text-decoration-line", "none");
     await expect(trigger).toHaveCSS("border-top-width", "0px");
     await expect(trigger).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(trigger.locator("svg")).toBeVisible();
+    await expect(trigger.locator(".language-symbol")).toBeVisible();
+    await expect(trigger.locator("svg:not(.language-symbol)")).toBeVisible();
     await expect(trigger.locator(".language-selector-codes")).toHaveCSS(
       "text-align",
       "end",
@@ -41,33 +45,47 @@ for (const width of [320, 1440]) {
       return result;
     }, yellow);
     await expect(trigger).toHaveCSS("border-top-left-radius", radius);
-    const originalTriggerBox = await trigger.boundingBox();
-    const links = page.locator("header a");
-    const originalLinkBoxes = await Promise.all(
-      (await links.all()).map((link) => link.boundingBox()),
-    );
+    const languageWidths = [];
 
-    for (const [name, short, contact] of [
-      ["English", "EN", "Contact"],
-      ["Português (Brasil)", "PT-BR", "Contato"],
+    for (const [name, contact] of [
+      ["English", "Contact"],
+      ["Português (Brasil)", "Contato"],
     ]) {
       await chooseLanguage(page, name);
-      await expect(trigger.getByText(short, { exact: true })).toBeVisible();
+      await expect(trigger.locator('.language-selector-codes')).toHaveText(name);
       const header = page.getByRole("banner");
       const link = await header
         .getByRole("link", { name: contact })
         .boundingBox();
       const control = await trigger.boundingBox();
-      expect(control).toEqual(originalTriggerBox);
-      expect(
-        await Promise.all(
-          (await links.all()).map((link) => link.boundingBox()),
-        ),
-      ).toEqual(originalLinkBoxes);
-      expect(control.x).toBeGreaterThan(link.x + link.width);
-      expect(
-        Math.abs(control.y + control.height / 2 - link.y - link.height / 2),
-      ).toBeLessThan(1);
+      expect(control).not.toBeNull();
+      expect(link).not.toBeNull();
+      languageWidths.push(control.width);
+
+      await expect(header.locator('.nav-link-reserve, [data-current="false"]')).toHaveCount(0);
+      const labelWidths = await header.locator('a.nav-link').evaluateAll((links) => links.map((link) => {
+        const text = link.querySelector('span')?.firstChild;
+
+        if (!text) {
+          throw new Error('Expected visible navigation text');
+        }
+
+        const range = document.createRange();
+        range.selectNode(text);
+
+        return { link: link.getBoundingClientRect().width, text: range.getBoundingClientRect().width };
+      }));
+
+      expect(labelWidths).toHaveLength(3);
+      for (const sizes of labelWidths) {
+        expect(sizes.link).toBeCloseTo(sizes.text, 1);
+      }
+      if (width >= 1200) {
+        expect(control.x).toBeGreaterThan(link.x + link.width);
+        expect(Math.abs(control.y + control.height / 2 - link.y - link.height / 2)).toBeLessThan(1);
+      } else {
+        expect(control.y).toBeGreaterThanOrEqual(link.y + link.height);
+      }
       expect(control.x + control.width).toBeLessThanOrEqual(width);
       expect(Math.min(control.height, control.width)).toBeGreaterThanOrEqual(
         24,
@@ -124,6 +142,9 @@ for (const width of [320, 1440]) {
       await page.keyboard.press("Escape");
       await expect(list).toBeHidden();
     }
+
+    expect(languageWidths).toHaveLength(2);
+    expect(languageWidths[1]).toBeGreaterThan(languageWidths[0]);
   });
 }
 
@@ -132,7 +153,7 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
     await page.emulateMedia({ reducedMotion });
     await page.goto('/');
     const trigger = page.locator('.language-selector');
-    const chevron = trigger.locator('svg');
+    const chevron = trigger.locator('svg:not(.language-symbol)');
     await expect(chevron).toHaveCSS('rotate', '0deg');
     await trigger.click();
     const popup = page.getByRole('listbox');
@@ -228,6 +249,7 @@ test.describe('touch on a narrow screen', () => {
 
   test('tapping commits the selected language', async ({ page }) => {
     await page.goto('/');
+    await openNavigation(page);
     const trigger = languageControl(page);
     await trigger.tap();
     await page.getByRole('option', { name: 'Português (Brasil)' }).tap();
@@ -271,7 +293,7 @@ test('shared labels translate without resetting game progress or changing the em
   await expect(footer.getByRole('heading', { name: 'dê uma mordida!' })).toBeVisible();
   await expect(footer.getByRole('link', { name: 'Feito com ❤️ por Er9' })).toHaveAttribute('href', 'https://github.com/erneani');
   await expect(footer.getByText('© 2026 Panetone Studios', { exact: true })).toHaveCount(1);
-  await expect(page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Sobre' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Sobre nós', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Pular para o conteúdo' })).toHaveAttribute('href', '#main');
   await expect(footer.getByRole('region', { name: 'Contato' }).getByRole('link', { name: /@/ })).toHaveAttribute('href', destination);
   await expect(footer.getByRole('region', { name: 'Morda os logotipos da Panetone' })).toBeVisible();
@@ -325,8 +347,8 @@ test('the design guide documents the production selector', async ({ page }) => {
 });
 
 for (const [locale, about, examples] of [
-  ['en-US', 'About', 'The system in use.'],
-  ['pt-BR', 'Sobre', 'O sistema em uso.'],
+   ['en-US', 'About us', 'The system in use.'],
+   ['pt-BR', 'Sobre nós', 'O sistema em uso.'],
 ]) {
   test(`the static preview serves both routes and section links in ${locale} without errors`, async ({ page }) => {
     const errors = [];
@@ -340,6 +362,7 @@ for (const [locale, about, examples] of [
     await page.getByRole('banner').getByRole('link', { name: about }).click();
     await expect(page).toHaveURL(/\/#about$/);
     await expect(page.locator('#about')).toBeFocused();
+    await page.getByRole('button', { name: /^(Projects|Projetos)$/ }).click();
     await page.getByRole('banner').getByRole('link', { name: 'HexaBit' }).click();
     await expect(page).toHaveURL(/\/#hex$/);
     await expect(page.locator('#hex')).toBeFocused();

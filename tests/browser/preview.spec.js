@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openNavigation } from './helpers/navigation.js';
 
 for (const viewport of [{ width: 320, height: 640 }, { width: 1440, height: 900 }]) {
   for (const reducedMotion of ['no-preference', 'reduce']) {
@@ -17,6 +18,7 @@ for (const viewport of [{ width: 320, height: 640 }, { width: 1440, height: 900 
       await page.getByRole('link', { name: 'Design system' }).click();
       await expect(page.getByRole('heading', { name: 'Panetone design system' })).toBeVisible();
       expect(await fitsViewport()).toBe(true);
+      await openNavigation(page);
       await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Contact' }).click();
       await expect(page).toHaveURL(/\/design#contact$/);
       await expect(page.getByRole('contentinfo').getByRole('region', { name: 'Contact' })).toBeFocused();

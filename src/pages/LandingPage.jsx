@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { studio, hex } from '../content.js';
+import { studio, hex, projects } from '../content.js';
 import { CurrentWork, SectionLabel, StudioMark } from '../components/index.js';
 
 export function LandingPage() {
@@ -27,6 +27,21 @@ export function LandingPage() {
           </div>
         </div>
       </section>
+      {projects.slice(1).map(({ name, href }) => {
+        const sectionId = href.split("#")[1];
+
+        return (
+          <section key={sectionId} id={sectionId} tabIndex={-1} className="surface surface-ink section-band" aria-labelledby={`${sectionId}-title`}>
+            <div className="container split section-space">
+              <div className="stack">
+                <SectionLabel>{t('landing.upcomingProject')}</SectionLabel>
+                <h2 className="display" id={`${sectionId}-title`}>{name}</h2>
+              </div>
+              <p className="lead">{t('landing.projectPlaceholder', { project: name })}</p>
+            </div>
+          </section>
+        );
+      })}
       <section id="about" tabIndex={-1} className="surface surface-yellow section-band" aria-labelledby="about-title">
         <div className="container split section-space">
           <div className="stack">
@@ -34,6 +49,15 @@ export function LandingPage() {
             <h2 className="display" id="about-title">{t('editorial:studio.aboutTitle')}</h2>
           </div>
           <p className="lead">{t('editorial:studio.about')}</p>
+        </div>
+      </section>
+      <section id="manifesto" tabIndex={-1} className="surface surface-ink section-band" aria-labelledby="manifesto-title">
+        <div className="container split section-space">
+          <div className="stack">
+            <SectionLabel>{t('landing.manifestoLabel')}</SectionLabel>
+            <h2 className="display" id="manifesto-title">{t('navigation.manifesto')}</h2>
+          </div>
+          <p className="lead">{t('landing.manifestoPlaceholder')}</p>
         </div>
       </section>
     </main>

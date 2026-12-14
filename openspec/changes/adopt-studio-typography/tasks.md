@@ -27,6 +27,7 @@
 
 ## Verification results
 
+- Artifact reconciliation on 2026-12-14: the `Site navigation` delta is aligned with `enhance-responsive-navbar` so later typography synchronization preserves the final 128px/50px header, deep-cyan surface, expanded navigation targets, and plain Inter Contact link. This is a documentation-only baseline update; tasks 4.1 and 4.2 remain open and no historical verification result below is replaced by a new test claim.
 - `npm run lint:css`, `npm test` (8 tests), `npm run build`, and `git diff --check` pass.
 - `npm run test:browser -- --workers=3`: 78/80 pass. The two outstanding assertions are outside this typography change: `tests/browser/footer-logo-game.spec.js` expects the old cyan `rgb(39, 219, 234)`, while the unchanged token is `#1f99cb`; the existing About localization test expects copy starting `Na Panetone`, while the pre-existing editorial copy starts `A Panetone Studios`. Neither the palette nor that editorial copy was changed here. Task 4.1 remains open pending reconciliation of those expectations.
 - Latest focused typography/design run: 21/21 pass, including font delivery, delayed/failed fonts, both routes/locales, Contact semantics and focus, narrow layouts, section offsets after font loading, and live specimens.

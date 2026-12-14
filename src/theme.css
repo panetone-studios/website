@@ -6,6 +6,9 @@
 @import url("./components/SiteShell/SiteShell.css");
 @import url("./components/Logo/Logo.css");
 @import url("./components/Header/Header.css");
+@import url("./components/ContactSparkles/ContactSparkles.css");
+@import url("./components/MobileMenu/MobileMenu.css");
+@import url("./components/ProjectsMenu/ProjectsMenu.css");
 @import url("./components/LanguageSelector/LanguageSelector.css");
 @import url("./components/Footer/Footer.css");
 @import url("./components/Footer/FooterContent/FooterContent.css");

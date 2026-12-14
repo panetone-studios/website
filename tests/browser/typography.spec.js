@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openNavigation } from './helpers/navigation.js';
 
 const families = ["Bricolage Grotesque", "Inter", "JetBrains Mono"];
 const sample = "Panetone Studios — expressão, ação, criação, café ©";
@@ -145,7 +146,7 @@ for (const path of ["/", "/design"]) {
           .locator("#main")
           .evaluate((node) => parseFloat(getComputedStyle(node).marginTop));
 
-        expect(mainOffset).toBeCloseTo(headerHeight, 2);
+        expect(mainOffset).toBeGreaterThan(headerHeight);
 
         await page.locator('header a[href="/#about"]').click();
         await expectSectionBelowHeader(page, "#about");
@@ -239,6 +240,7 @@ for (const width of [320, 720, 1440]) {
       for (const path of ["/", "/design"]) {
         await page.goto(path);
         await page.evaluate(() => document.fonts.ready);
+        await openNavigation(page);
 
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth),
@@ -261,7 +263,11 @@ for (const width of [320, 720, 1440]) {
 
         expect(contact).not.toBeNull();
         expect(language).not.toBeNull();
-        expect(contact.x + contact.width).toBeLessThan(language.x);
+        if (width >= 1200) {
+          expect(contact.x + contact.width).toBeLessThan(language.x);
+        } else {
+          expect(language.y).toBeGreaterThanOrEqual(contact.y + contact.height);
+        }
 
         await page.locator(".header-contact").click();
         await expectSectionBelowHeader(page, "#contact");

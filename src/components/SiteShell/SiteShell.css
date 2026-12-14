@@ -7,16 +7,14 @@
 }
 
 #main {
-  margin-block-start: var(--header-height);
+  margin-block-start: var(--header-space);
 }
 
 .nav-links {
   font-family: var(--font-small);
-  font-size: var(--size-label);
-  font-weight: 750;
+  font-size: var(--size-body);
+  font-weight: 600;
   line-height: 1.4;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 .skip-link {
@@ -29,16 +27,8 @@
 }
 
 .nav-link {
-  display: inline-grid;
+  display: inline-flex;
   align-items: center;
-}
-
-.nav-link > span {
-  grid-area: 1 / 1;
-}
-
-.nav-link-reserve {
-  visibility: hidden;
 }
 
 .skip-link:not(:focus) {

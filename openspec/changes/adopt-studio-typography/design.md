@@ -4,6 +4,8 @@
 
 See `proposal.md` for motivation and `specs/design-system-reference/spec.md` for acceptance requirements. This is a cross-cutting CSS and font-delivery change, so explicit design decisions are useful before implementation.
 
+Reconciliation note (2026-12-14): the discovery notes and size/layout references below describe this change's original typography baseline. The separate `enhance-responsive-navbar` enhancement now owns header geometry, menu behavior, and the scrolled palette. This change's `Site navigation` delta has been rebased to that final contract verbatim, preserving its plain Inter Contact semantics without introducing additional typography implementation tasks. Keep that navigation block aligned with the main spec after navbar archival rather than restoring the historical 50px-only header. Existing incomplete verification tasks are not completed by this artifact-only reconciliation.
+
 - `src/styles/base.css` defines generic `--font-body`, `--font-label`, and `--font-display` stacks. The root inherits body typography; `.display` currently requests weight 900 with -0.065em tracking, and `.label` requests weight 700.
 - `src/theme.css` is the single CSS entry point. There is no current font-loading dependency or font link in `index.html`.
 - Shared buttons specify weight 750 but inherit their family. `.nav-links` explicitly uses the mono label stack at the label size; language options render in a Radix portal and cannot safely rely on header inheritance.

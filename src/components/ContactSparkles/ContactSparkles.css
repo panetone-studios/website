@@ -1,0 +1,75 @@
+.contact-sparkles {
+  --contact-star-size: clamp(0.625rem, 1vw, 1rem);
+  --contact-star-duration: 700ms;
+  --contact-star-rotation-duration: 1000ms;
+  --contact-star-stagger: 230ms;
+  --contact-star-opacity: 0.7;
+
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  overflow-clip-margin: var(--contact-star-size);
+  color: var(--magenta);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.contact-star {
+  position: absolute;
+  inset-inline-start: var(--star-x);
+  inset-block-start: var(--star-y);
+  inline-size: var(--contact-star-size);
+  block-size: var(--contact-star-size);
+  opacity: var(--contact-star-opacity);
+  translate: -50% -50%;
+  transform: scale(0);
+}
+
+.contact-star:nth-child(2) {
+  --star-delay: var(--contact-star-stagger);
+}
+
+.contact-star:nth-child(3) {
+  --star-delay: calc(var(--contact-star-stagger) * 2);
+}
+
+.contact-star svg {
+  inline-size: 100%;
+  block-size: 100%;
+  fill: currentcolor;
+  stroke-width: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .contact-sparkles[data-running="true"] {
+    visibility: visible;
+  }
+
+  .contact-sparkles[data-running="true"] .contact-star {
+    animation: contact-star-twinkle var(--contact-star-duration) ease-in-out var(--star-delay, 0ms) infinite both;
+  }
+
+  .contact-sparkles[data-running="true"] svg {
+    animation: contact-star-rotate var(--contact-star-rotation-duration) linear infinite;
+  }
+
+  @keyframes contact-star-twinkle {
+    0%, 100% { transform: scale(0); }
+    50% { transform: scale(var(--star-scale)); }
+  }
+
+  @keyframes contact-star-rotate {
+    from { rotate: 0deg; }
+    to { rotate: 180deg; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-sparkles[data-active="true"] {
+    visibility: visible;
+  }
+
+  .contact-star {
+    transform: scale(var(--star-scale));
+  }
+}

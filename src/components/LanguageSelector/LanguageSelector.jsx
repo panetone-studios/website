@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import * as Select from '@radix-ui/react-select';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Languages } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { locales, storeLocale } from '../../locales/preference.js';
 
@@ -26,12 +26,11 @@ export function LanguageSelector() {
         onKeyDown={() => setPointerInput(false)}
       >
         <span id={labelId} className="visually-hidden">{t('navigation.language')}</span>
+        <Languages className="language-symbol" aria-hidden="true" />
         <Select.Value>
           <span id={valueId} className="visually-hidden" lang={active.id}>{active.name}</span>
           <span className="language-selector-codes" aria-hidden="true">
-            {locales.map(({ id, short }) => (
-              <span key={id} data-current={id === active.id}>{short}</span>
-            ))}
+            {active.name}
           </span>
         </Select.Value>
         <Select.Icon asChild><ChevronDown aria-hidden="true" focusable="false" /></Select.Icon>

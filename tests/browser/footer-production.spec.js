@@ -1,8 +1,16 @@
 import { expect, test } from '@playwright/test';
+import { openNavigation } from './helpers/navigation.js';
 
 async function selectPortuguese(page) {
+  await openNavigation(page);
   await page.getByRole('combobox', { name: 'Language English' }).click();
   await page.getByRole('option', { name: 'Português (Brasil)', exact: true }).click();
+
+  const closeMenu = page.getByRole('button', { name: 'Fechar menu', exact: true });
+
+  if (await closeMenu.isVisible()) {
+    await closeMenu.click();
+  }
 }
 
 async function boundsOf(locator) {
@@ -285,6 +293,9 @@ test('text zoom keeps footer controls and game pieces reachable on both routes',
 
       const copy = page.locator('.footer-copy-button');
       await copy.focus();
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Shift+Tab');
+      await expect(copy).toBeFocused();
       await expect(copy).toBeInViewport();
       await expect(copy).toHaveCSS('outline-style', 'solid');
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);

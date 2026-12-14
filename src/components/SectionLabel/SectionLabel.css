@@ -1,5 +1,7 @@
 .section-label {
   inline-size: fit-content;
+  max-inline-size: 100%;
   border: var(--rule) solid currentcolor;
   padding: var(--space-1) var(--space-2);
+  overflow-wrap: anywhere;
 }

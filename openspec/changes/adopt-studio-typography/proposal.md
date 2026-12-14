@@ -34,3 +34,4 @@ None.
 - `docs/design-system.md`, `src/pages/DesignPage.jsx`, associated specimen styles, and both UI locale files.
 - Playwright typography coverage alongside existing design, landing, and localization checks. No new runtime dependency, API, or route is expected.
 - The separate `rebuild-about-section` change and current uncommitted work must be preserved; this change only adjusts typography roles where they overlap.
+- Reconciliation on 2026-12-14 rebases the `Site navigation` delta onto the final contract from `enhance-responsive-navbar`, including the 128px/50px header and deep-cyan scrolled state. This preserves the navbar baseline when this change is synchronized later; it does not add navbar implementation work to typography scope. Contact remains a plain Inter link, and this change's unfinished verification tasks remain open.

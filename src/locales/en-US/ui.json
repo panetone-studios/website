@@ -3,7 +3,11 @@
     "primary": "Primary",
     "home": "Home",
     "studioHome": "{{studio}} home",
-    "about": "About",
+    "about": "About us",
+    "projects": "Projects",
+    "manifesto": "Our Manifesto",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
     "contact": "Contact",
     "design": "Design system",
     "sitemap": "Sitemap",
@@ -18,7 +22,11 @@
   "landing": {
     "project": "01 / Project spotlight",
     "about": "02 / About the studio",
-    "status": "IN PROGRESS"
+    "status": "IN PROGRESS",
+    "upcomingProject": "Upcoming project",
+    "projectPlaceholder": "We’re working on something new. More about {{project}} coming soon.",
+    "manifestoLabel": "Our principles",
+    "manifestoPlaceholder": "Our manifesto is taking shape. We’ll share more about the ideas behind our games soon."
   },
   "game": {
     "region": "Bite the Panetone logos",
