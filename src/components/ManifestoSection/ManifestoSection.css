@@ -1,0 +1,65 @@
+.manifesto-panel {
+  align-items: start;
+}
+
+.manifesto-title {
+  text-wrap: balance;
+}
+
+.manifesto-copy {
+  gap: var(--space-medium);
+}
+
+.manifesto-passage {
+  max-inline-size: 36ch;
+  font-size: clamp(var(--size-lead), 2.35vi, var(--size-heading));
+  line-height: 1.3;
+}
+
+@media (width >= 52rem) {
+  .manifesto-title {
+    max-inline-size: 8ch;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .manifesto[data-reveal="true"]::after {
+    display: block;
+    block-size: calc(4 * clamp(10rem, 30svh, 17rem));
+    content: "";
+  }
+
+  .manifesto[data-reveal="true"] .manifesto-panel {
+    position: sticky;
+    inset-block-start: var(--header-height);
+    min-block-size: calc(100svh - var(--header-space-compact));
+    align-content: center;
+  }
+
+  .manifesto[data-reveal="true"] .manifesto-passage {
+    grid-area: 1 / 1;
+    align-self: start;
+  }
+
+  .manifesto[data-reveal="true"] .manifesto-passage[data-active="false"] {
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .manifesto[data-reveal="true"] .manifesto-passage[data-active="true"] {
+    animation: manifesto-reveal var(--motion-header) ease-out both;
+  }
+}
+
+@keyframes manifesto-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-half));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -4,6 +4,12 @@
     "aboutTitle": "Hi! Welcome to <brand>{{studio}}!</brand>",
     "about": "<brand>{{studio}}</brand> is a Brazilian indie game company driven by curiosity, creativity, and the passion for what we do."
   },
+  "manifesto": {
+    "studio": "Panetone Studios is an independent Brazilian game studio driven by curiosity, creativity, and a genuine love for what we do.",
+    "expression": "We believe in games as a medium for artistic expression and in the endless possibilities they offer to create interactive experiences, tell stories, and explore ideas.",
+    "process": "We like to experiment, go beyond convention, and turn ideas into projects with a personality of their own, bringing together different skills and forms of expression throughout the creative process. We’re passionate about what we do and everything we can still discover through it.",
+    "closing": "And we’re just getting started."
+  },
   "hex": {
     "description": "HexaBit is the game we’re making now at Panetone Studios."
   }

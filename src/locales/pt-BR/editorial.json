@@ -4,6 +4,12 @@
     "aboutTitle": "Olá! Boas-vindas à <brand>{{studio}}!</brand>",
     "about": "A <brand>{{studio}}</brand> é uma empresa brasileira de jogos indie movida pela curiosidade, pela criatividade e pela paixão pelo que fazemos."
   },
+  "manifesto": {
+    "studio": "A Panetone Studios é um estúdio brasileiro independente de jogos, movido pela curiosidade, criatividade e pelo amor genuíno ao que fazemos.",
+    "expression": "Acreditamos nos jogos como meio de expressão artística e nas infinitas possibilidades que oferecem para criar experiências interativas, contar histórias e explorar ideias.",
+    "process": "Gostamos de experimentar, ir além do convencional e transformar ideias em projetos com personalidade própria, unindo diferentes habilidades e linguagens ao longo do processo de criação. Somos apaixonados pelo que fazemos e por tudo que ainda podemos descobrir através dele.",
+    "closing": "E estamos só começando."
+  },
   "hex": {
     "description": "HexaBit é o jogo que estamos desenvolvendo agora na Panetone Studios."
   }

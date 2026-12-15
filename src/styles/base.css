@@ -1,3 +1,9 @@
+@property --header-space-compact {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: calc(0 * 1px);
+}
+
 :root {
   --ink: #171616;
   --paper: #fff9eb;
@@ -60,6 +66,7 @@
   --header-rule-height: 0.3125rem;
   --header-touch-size: 2.75rem;
   --header-space: calc(var(--header-logo-expanded) + var(--header-padding-expanded) * 2 + var(--header-rule-height) * 3);
+  --header-space-compact: calc(max(var(--header-logo-compact), var(--header-touch-size)) + var(--header-padding-compact) * 2 + var(--header-rule-height) * 3);
   --header-height: 0px;
 
   font-family: var(--font-body);

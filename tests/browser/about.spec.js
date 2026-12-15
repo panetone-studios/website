@@ -116,14 +116,14 @@ for (const fallback of ['reduced motion', 'no intersection observer']) {
   });
 }
 
-test('About holds below the header for a short scroll, then releases before HexaBit', async ({ page }) => {
+test('About holds below the header for a short scroll, then releases before the manifesto', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/#about');
 
   const panel = page.locator('#about .about-panel');
   const header = page.locator('.site-header');
-  const strip = page.locator('#hex .current-work');
+  const manifesto = page.locator('#manifesto');
   await page.evaluate(() => document.fonts.ready);
   await expect(header.locator('.studio-logo')).toHaveCSS('height', '50px');
   await expect(panel).toHaveCSS('position', 'sticky');
@@ -146,10 +146,10 @@ test('About holds below the header for a short scroll, then releases before Hexa
   await page.evaluate(() => window.scrollBy(0, 50));
   await expect.poll(async () => (await panel.boundingBox()).y).toBeLessThan(heldTop - 15);
   const panelBounds = await panel.boundingBox();
-  expect(panelBounds.y + panelBounds.height).toBeLessThan((await strip.boundingBox()).y);
+  expect(panelBounds.y + panelBounds.height).toBeLessThanOrEqual((await manifesto.boundingBox()).y);
 
   await page.evaluate(() => window.scrollBy(0, 450));
-  await expect(page.locator('#hex').getByRole('heading', { name: 'HexaBit' })).toBeInViewport();
+  await expect(manifesto.getByRole('heading', { name: 'Our Manifesto' })).toBeInViewport();
 });
 
 test('pinch zoom drops the reading hold when the visible viewport is too short', async ({ browser, baseURL }) => {

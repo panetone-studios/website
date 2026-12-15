@@ -24,9 +24,7 @@
     "about": "02 / About the studio",
     "status": "IN PROGRESS",
     "upcomingProject": "Upcoming project",
-    "projectPlaceholder": "We’re working on something new. More about {{project}} coming soon.",
-    "manifestoLabel": "Our principles",
-    "manifestoPlaceholder": "Our manifesto is taking shape. We’ll share more about the ideas behind our games soon."
+    "projectPlaceholder": "We’re working on something new. More about {{project}} coming soon."
   },
   "game": {
     "region": "Bite the Panetone logos",

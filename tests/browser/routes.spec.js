@@ -129,9 +129,9 @@ for (const [width, stacked] of [[320, true], [768, true], [1440, false]]) {
     }
     await expect(footer).toHaveCSS('transform', 'none');
     const footerBox = await footer.boundingBox();
-    const manifestoBox = await page.locator('#manifesto').boundingBox();
+    const lastSectionBox = await page.locator('main > section').last().boundingBox();
     const copyrightBox = await page.locator('.copyright').boundingBox();
-    expect(footerBox.y).toBeCloseTo(manifestoBox.y + manifestoBox.height, 0);
+    expect(footerBox.y).toBeCloseTo(lastSectionBox.y + lastSectionBox.height, 0);
     expect(copyrightBox.y + copyrightBox.height).toBeCloseTo(footerBox.y + footerBox.height, 0);
     expect(copyrightBox.y).toBeGreaterThan(contactBox.y + contactBox.height);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);

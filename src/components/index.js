@@ -10,6 +10,7 @@ export { MobileMenu } from './MobileMenu/index.js';
 export { ProjectsMenu } from './ProjectsMenu/index.js';
 export { LanguageSelector } from './LanguageSelector/index.js';
 export { Logo } from './Logo/index.js';
+export { ManifestoSection } from './ManifestoSection/index.js';
 export { SectionLabel } from './SectionLabel/index.js';
 export { SectionLinks } from './SectionLinks/index.js';
 export { SiteShell } from './SiteShell/index.js';

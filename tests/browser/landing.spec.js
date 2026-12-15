@@ -3,10 +3,13 @@ import { expect, test } from '@playwright/test';
 test('the studio comes first and HexaBit needs no placeholder media', async ({ page }) => {
   await page.goto('/');
   const sections = page.locator('main > section');
-  const spotlight = sections.nth(2);
+  const manifesto = sections.nth(2);
+  const spotlight = sections.nth(3);
 
   await expect(sections.nth(0)).toContainText('We make games as a form of artistic expression.');
   await expect(sections.nth(1)).toHaveId('about');
+  await expect(manifesto).toHaveId('manifesto');
+  await expect(manifesto.getByRole('heading')).toHaveText('Our Manifesto');
   await expect(spotlight).toHaveId('hex');
   await expect(spotlight.locator(':scope > :first-child')).toHaveClass(/\bcurrent-work\b/);
   await expect(spotlight.getByRole('heading')).toHaveText('HexaBit');
@@ -14,7 +17,6 @@ test('the studio comes first and HexaBit needs no placeholder media', async ({ p
   await expect(spotlight.locator('img, video, iframe')).toHaveCount(0);
   await expect(page.locator('#athid').getByRole('heading')).toHaveText('ATHID');
   await expect(page.locator('#zumbizim').getByRole('heading')).toHaveText('Zumbizim');
-  await expect(page.locator('#manifesto').getByRole('heading')).toHaveText('Our Manifesto');
 });
 
 for (const width of [320, 1280]) {

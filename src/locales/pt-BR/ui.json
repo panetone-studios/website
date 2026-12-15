@@ -24,9 +24,7 @@
     "about": "02 / Sobre o estúdio",
     "status": "EM ANDAMENTO",
     "upcomingProject": "Próximo projeto",
-    "projectPlaceholder": "Estamos criando algo novo. Em breve, mais sobre {{project}}.",
-    "manifestoLabel": "Nossos princípios",
-    "manifestoPlaceholder": "Nosso manifesto está tomando forma. Em breve, compartilharemos as ideias por trás dos nossos jogos."
+    "projectPlaceholder": "Estamos criando algo novo. Em breve, mais sobre {{project}}."
   },
   "game": {
     "region": "Morda os logotipos da Panetone",
