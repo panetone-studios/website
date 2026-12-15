@@ -132,6 +132,107 @@ for (const width of [320, 768, 1199]) {
   });
 }
 
+test("mobile menu motion is reversible and an exiting panel cannot receive focus", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    const animateElement = Element.prototype.animate;
+    Element.prototype.animate = function (keyframes, options) {
+      const animation = animateElement.call(this, keyframes, options);
+      if (this.matches(".mobile-menu-panel")) {
+        animation.pause();
+      }
+      return animation;
+    };
+  });
+
+  await page.goto("/design");
+
+  const toggle = page.locator(".mobile-menu-toggle");
+  const panel = page.locator(".mobile-menu-panel");
+  const nav = page.getByRole("navigation", { name: "Primary" });
+  const aboutLink = nav.getByRole("link", { name: "About us", exact: true });
+
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect.poll(() => panel.evaluate((node) => node.getAnimations().length)).toBe(2);
+  await panel.evaluate((node) => {
+    for (const animation of node.getAnimations()) {
+      animation.currentTime = 90;
+    }
+  });
+  const shift = await panel.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).m42);
+  expect(shift).toBeLessThan(0);
+
+  await aboutLink.focus();
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(panel).toHaveAttribute("inert", "");
+  await expect(panel).toBeVisible();
+  await expect(nav).toHaveCount(0);
+  await page.keyboard.press("Tab");
+  expect(await panel.evaluate((node) => node.contains(document.activeElement))).toBe(false);
+
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(panel).not.toHaveAttribute("inert", "");
+  await panel.evaluate((node) => {
+    for (const animation of node.getAnimations()) {
+      animation.finish();
+    }
+  });
+  await expect(aboutLink).toBeVisible();
+  await toggle.click();
+  await expect(panel).toHaveAttribute("data-phase", "closing");
+  const finalOpacity = await panel.evaluate((node) => {
+    const removeProperty = node.style.removeProperty;
+    node.style.removeProperty = function (property) {
+      if (property === "opacity" && node.dataset.phase === "closing") {
+        node.dataset.exitFlash = "true";
+      }
+      return removeProperty.call(this, property);
+    };
+
+    const animations = node.getAnimations();
+    const fade = animations.find((animation) => animation.effect.getKeyframes().at(-1).opacity !== undefined);
+    for (const animation of animations) {
+      animation.finish();
+    }
+    return fade?.effect.getKeyframes().at(-1).opacity;
+  });
+  expect(Number(finalOpacity)).toBe(0);
+  await expect(panel).toBeHidden();
+  await expect(panel).not.toHaveAttribute("data-exit-flash", "true");
+
+  await toggle.click();
+  await aboutLink.click();
+  await expect(panel).toHaveAttribute("data-phase", "closed");
+  await expect(panel).toBeHidden();
+  await expect(page.locator("#about")).toBeFocused();
+});
+
+for (const mode of ["reduced motion", "unavailable Web Animations API"]) {
+  test(`mobile menu opens and closes without animation with ${mode}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    const reduced = mode === "reduced motion";
+    await page.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" });
+    if (!reduced) {
+      await page.addInitScript(() => { Element.prototype.animate = undefined; });
+    }
+    await page.goto("/");
+
+    const toggle = page.locator(".mobile-menu-toggle");
+    const panel = page.locator(".mobile-menu-panel");
+    await toggle.click();
+    await expect(panel).toBeVisible();
+    expect(await panel.evaluate((node) => node.getAnimations().length)).toBe(0);
+    await toggle.click();
+    await expect(panel).toHaveAttribute("data-phase", "closed");
+    await expect(panel).toBeHidden();
+  });
+}
+
 test("Contact stars twinkle for five seconds and restart only on returning to the top", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "no-preference" });

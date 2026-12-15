@@ -10,7 +10,7 @@ test('missing or empty Portuguese copy falls back to English', () => {
   });
 
   assert.equal(i18n.t('navigation.contact'), 'Contact');
-  assert.equal(i18n.t('editorial:studio.aboutTitle'), 'Games are our medium.');
+  assert.equal(i18n.t('editorial:studio.aboutTitle'), 'Hi! Welcome to Panetone Studios!');
 });
 
 test('locale preference defaults to English and only saves supported choices', () => {

@@ -21,6 +21,10 @@ export function ContactSparkles({ active }) {
   const [stars, setStars] = useState(() => Array.from({ length: starCount }, createStar));
 
   useEffect(() => {
+    if (typeof IntersectionObserver !== 'function') {
+      return;
+    }
+
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const updatePreference = () => setReducedMotion(preference.matches);
     const observer = new IntersectionObserver(([entry]) => {

@@ -42,6 +42,10 @@ test("the design reference renders the guide and production styles", async ({
       page.getByRole("heading", { name: title, exact: true }),
     ).toBeVisible();
   }
+  await expect(page.getByText(/Place About immediately after the hero/)).toBeVisible();
+  await expect(page.getByText(/Reveal the About heading once when it enters view/)).toBeVisible();
+  await expect(page.locator("#about")).toHaveCount(0);
+
   const specimens = page.getByRole("region", { name: "The system in use." });
   const swatch = specimens.getByRole("listitem").filter({ hasText: "--paper" });
   const rootBackground = await page

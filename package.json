@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host",
     "build": "vite build",
     "postbuild": "node scripts/build-static-routes.js",
     "preview": "vite preview",
@@ -16,6 +16,7 @@
     "i18next": "^27.2.11",
     "lucide-react": "^1.88.0",
     "matter-js": "^0.20.0",
+    "motion": "^15.0.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-i18next": "^18.0.3",

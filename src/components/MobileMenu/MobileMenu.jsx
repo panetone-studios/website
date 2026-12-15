@@ -1,39 +1,30 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Menu, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useMobileMenuMotion } from "./useMobileMenuMotion.js";
 
 export function MobileMenu({ children, navigationKey }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   const panelId = useId();
   const trigger = useRef(null);
+  const panel = useRef(null);
+  const [phase, setPhase] = useMobileMenuMotion(panel);
+  const open = phase === "open";
 
   useEffect(() => {
-    setOpen(false);
-  }, [navigationKey]);
-
-  useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 75rem)");
-    const closeOnDesktop = () => {
-      if (desktop.matches) {
-        setOpen(false);
-      }
-    };
-
-    desktop.addEventListener("change", closeOnDesktop);
-    return () => desktop.removeEventListener("change", closeOnDesktop);
-  }, []);
+    setPhase("closed");
+  }, [navigationKey, setPhase]);
 
   function dismissWithEscape(event) {
     if (open && event.key === "Escape" && !event.defaultPrevented) {
-      setOpen(false);
       trigger.current?.focus();
+      setPhase("closing");
     }
   }
 
   function closeAfterNavigation(event) {
     if (event.target.closest("a")) {
-      setOpen(false);
+      setPhase("closed");
     }
   }
 
@@ -46,14 +37,17 @@ export function MobileMenu({ children, navigationKey }) {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={t(open ? "navigation.closeMenu" : "navigation.openMenu")}
-        onClick={() => setOpen(!open)}
+        onClick={() => setPhase(open ? "closing" : "open")}
       >
         {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
       </button>
       <nav
+        ref={panel}
         id={panelId}
         className="nav-links header-navigation mobile-menu-panel"
-        data-open={open}
+        data-phase={phase}
+        inert={phase === "closing"}
+        aria-hidden={phase === "closing" || undefined}
         aria-label={t("navigation.primary")}
         onClick={closeAfterNavigation}
       >

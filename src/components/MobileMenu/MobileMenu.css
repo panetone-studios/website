@@ -14,6 +14,10 @@
 .mobile-menu-panel {
   position: absolute;
   inset: 100% 0 auto;
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: stretch;
+  gap: var(--space-medium);
   max-block-size: calc(100dvh - var(--header-height));
   overflow-y: auto;
   padding: var(--space-medium) var(--gutter);
@@ -22,14 +26,7 @@
   border-block-end: var(--rule) solid var(--ink);
 }
 
-.mobile-menu-panel[data-open="true"] {
-  display: flex;
-  flex-flow: column nowrap;
-  align-items: stretch;
-  gap: var(--space-medium);
-}
-
-.mobile-menu-panel[data-open="false"] {
+.mobile-menu-panel[data-phase="closed"] {
   display: none;
 }
 
@@ -43,7 +40,7 @@
 }
 
 @media (width >= 75rem) {
-  .site-header .header-navigation[data-open] {
+  .site-header .header-navigation[data-phase] {
     display: flex;
     flex-direction: row;
     align-items: center;

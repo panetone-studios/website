@@ -10,6 +10,10 @@ export function CurrentWork() {
   const [entered, setEntered] = useState(false);
 
   useEffect(() => {
+    if (typeof IntersectionObserver !== 'function') {
+      return;
+    }
+
     const observerOptions = {
       rootMargin: "20px 0px 20px 0px",
     };

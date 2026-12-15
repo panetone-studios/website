@@ -1,3 +1,4 @@
+export { AboutSection } from './AboutSection/index.js';
 export { Button } from './Button/index.js';
 export { Copyright } from './Footer/Copyright/index.js';
 export { CurrentWork } from './CurrentWork/index.js';

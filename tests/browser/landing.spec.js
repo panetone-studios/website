@@ -3,15 +3,46 @@ import { expect, test } from '@playwright/test';
 test('the studio comes first and HexaBit needs no placeholder media', async ({ page }) => {
   await page.goto('/');
   const sections = page.locator('main > section');
+  const spotlight = sections.nth(2);
+
   await expect(sections.nth(0)).toContainText('We make games as a form of artistic expression.');
-  await expect(sections.nth(1).getByRole('heading')).toHaveText('HexaBit');
-  await expect(sections.nth(1)).toContainText('HexaBit is the game we’re making now');
-  await expect(sections.nth(1).locator('img, video, iframe')).toHaveCount(0);
-  await expect(page.locator('#about')).toContainText('exists to create art through games');
+  await expect(sections.nth(1)).toHaveId('about');
+  await expect(spotlight).toHaveId('hex');
+  await expect(spotlight.locator(':scope > :first-child')).toHaveClass(/\bcurrent-work\b/);
+  await expect(spotlight.getByRole('heading')).toHaveText('HexaBit');
+  await expect(spotlight).toContainText('HexaBit is the game we’re making now');
+  await expect(spotlight.locator('img, video, iframe')).toHaveCount(0);
   await expect(page.locator('#athid').getByRole('heading')).toHaveText('ATHID');
   await expect(page.locator('#zumbizim').getByRole('heading')).toHaveText('Zumbizim');
   await expect(page.locator('#manifesto').getByRole('heading')).toHaveText('Our Manifesto');
 });
+
+for (const width of [320, 1280]) {
+  test(`About keeps its reading order at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#about');
+
+    const about = page.locator('#about');
+    const heading = about.getByRole('heading', { level: 2 });
+    const paragraph = about.getByRole('paragraph');
+    const headingBounds = await heading.boundingBox();
+    const paragraphBounds = await paragraph.boundingBox();
+
+    expect(headingBounds).not.toBeNull();
+    expect(paragraphBounds).not.toBeNull();
+    if (width === 320) {
+      expect(paragraphBounds.x).toBeCloseTo(headingBounds.x);
+      expect(paragraphBounds.y).toBeGreaterThan(headingBounds.y + headingBounds.height);
+    } else {
+      expect(paragraphBounds.x).toBeGreaterThan(headingBounds.x + headingBounds.width);
+      const lineHeight = await heading.evaluate((node) => parseFloat(getComputedStyle(node).lineHeight));
+      expect(paragraphBounds.y).toBeGreaterThanOrEqual(headingBounds.y);
+      expect(paragraphBounds.y - headingBounds.y).toBeLessThan(lineHeight);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
 
 test('the ticker loops IN PROGRESS to the left without controls', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
