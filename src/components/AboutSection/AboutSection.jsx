@@ -1,79 +1,49 @@
-import { useRef } from 'react';
-import { useTranslation } from 'react-i18next';
-import { studio } from '../../content.js';
-import { useAboutReadingHold } from './useAboutReadingHold.js';
-import { useAboutSplitText } from './useAboutSplitText.js';
-
-const graphemes = typeof Intl.Segmenter === 'function'
-  ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
-  : null;
-
-function renderSplitWords(copy) {
-  return copy.split(/([ \t\r\n]+)/u).map((part, wordIndex) => {
-    if (!part || wordIndex % 2 === 1) {
-      return part;
-    }
-
-    const glyphs = graphemes
-      ? Array.from(graphemes.segment(part), ({ segment }) => segment)
-      : Array.from(part);
-
-    return (
-      <span className="about-word" key={wordIndex}>
-        {glyphs.map((glyph, glyphIndex) => {
-          if (glyph === '\u00a0' || glyph === '\u202f') {
-            return glyph;
-          }
-          return <span className="about-glyph" data-about-glyph key={glyphIndex}>{glyph}</span>;
-        })}
-      </span>
-    );
-  });
-}
-
-function withStudioName(copy, renderText = (text) => text) {
-  const nameStart = copy.indexOf(studio.name);
-  if (nameStart === -1) {
-    return renderText(copy);
-  }
-
-  const nameEnd = nameStart + studio.name.length;
-  const punctuation = copy.slice(nameEnd).match(/^[!?.…,:;]+/u)?.[0] ?? '';
-  const groupEnd = nameEnd + punctuation.length;
-
-  return (
-    <>
-      {renderText(copy.slice(0, nameStart))}
-      <span className="about-studio-name" translate="no">{renderText(copy.slice(nameStart, groupEnd))}</span>
-      {renderText(copy.slice(groupEnd))}
-    </>
-  );
-}
+import { useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { studio } from "../../content.js";
+import { renderCopy } from "./helpers/renderCopy.js";
+import { renderSplitWords } from "./helpers/renderSplitWords.js";
+import { splitBrandMarkup } from "./helpers/splitBrandMarkup.js";
+import { useAboutPanelFitsBelowHeader } from "./useAboutPanelFitsBelowHeader.js";
+import { useAboutSplitText } from "./useAboutSplitText.js";
 
 export function AboutSection() {
-  const { t } = useTranslation('editorial');
-  const title = t('studio.aboutTitle');
-  const nameStart = title.indexOf(studio.name);
-  const greeting = nameStart === -1 ? title : title.slice(0, nameStart).trimEnd();
-  const signature = nameStart === -1 ? '' : title.slice(nameStart);
-  const heading = useRef(null);
-  const panel = useRef(null);
-  const panelFits = useAboutReadingHold(panel);
-  useAboutSplitText(heading);
+  const { t } = useTranslation("editorial");
+  const titleParts = splitBrandMarkup(
+    t("studio.aboutTitle", { studio: studio.name }),
+  );
+  const title = titleParts.before + titleParts.brand + titleParts.after;
+
+  const paragraphParts = splitBrandMarkup(
+    t("studio.about", { studio: studio.name }),
+  );
+  const headingRef = useRef(null);
+  const panelRef = useRef(null);
+  const panelFits = useAboutPanelFitsBelowHeader(panelRef);
+  useAboutSplitText(headingRef);
 
   return (
-    <section id="about" tabIndex={-1} className="about-section surface surface-yellow section-band" aria-labelledby="about-title" data-panel-fits={panelFits}>
-      <div className="about-panel container split section-space" ref={panel}>
-        <h2 id="about-title" className="about-title display" aria-label={title} ref={heading}>
+    <section
+      id="about"
+      tabIndex={-1}
+      className="surface surface-yellow section-band split-hold"
+      aria-labelledby="about-title"
+      data-panel-fits={panelFits}
+    >
+      <div className="about-panel container split section-space" ref={panelRef}>
+        <h2
+          id="about-title"
+          className="about-title display"
+          aria-label={title}
+          ref={headingRef}
+        >
           <span aria-hidden="true" key={title}>
-            <span className="about-phrase">{renderSplitWords(greeting)}</span>
-            {greeting && signature ? ' ' : null}
-            {signature ? (
-              <span className="about-phrase">{withStudioName(signature, renderSplitWords)}</span>
-            ) : null}
+            {renderCopy(titleParts, renderSplitWords)}
           </span>
         </h2>
-        <p className="lead about-copy">{withStudioName(t('studio.about'))}</p>
+        <p className="lead split-lead about-copy">
+          {renderCopy(paragraphParts)}
+        </p>
       </div>
     </section>
   );

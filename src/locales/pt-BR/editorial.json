@@ -1,8 +1,8 @@
 {
   "studio": {
     "introduction": "Somos um estúdio independente de desenvolvimento de jogos. Criamos jogos como forma de expressão artística.",
-    "aboutTitle": "Olá! Boas-vindas à Panetone Studios!",
-    "about": "A Panetone Studios é uma empresa brasileira de jogos indie movida pela curiosidade, pela criatividade e pela paixão pelo que fazemos."
+    "aboutTitle": "Olá! Boas-vindas à <brand>{{studio}}!</brand>",
+    "about": "A <brand>{{studio}}</brand> é uma empresa brasileira de jogos indie movida pela curiosidade, pela criatividade e pela paixão pelo que fazemos."
   },
   "hex": {
     "description": "HexaBit é o jogo que estamos desenvolvendo agora na Panetone Studios."

@@ -2,6 +2,9 @@ import { useEffect } from 'react';
 import { animate } from 'motion/mini';
 
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
+const minVisibleHeadingRatio = 0.001;
+const maxGlyphDelaySeconds = 0.018;
+const maxStaggerWindowSeconds = 0.32;
 
 export function useAboutSplitText(headingRef) {
   useEffect(() => {
@@ -11,6 +14,12 @@ export function useAboutSplitText(headingRef) {
     }
 
     const preference = window.matchMedia(reducedMotionQuery);
+    const header = document.querySelector('.site-header');
+    const headerObserver = header && typeof ResizeObserver === 'function'
+      ? new ResizeObserver(observeHeadingBelowHeader)
+      : null;
+    let intersectionObserver = null;
+    let observedHeaderBottom = null;
     let animation = null;
     let glyphs = [];
 
@@ -30,12 +39,13 @@ export function useAboutSplitText(headingRef) {
       }
     }
 
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) {
+    function onHeadingVisible(entries, observer) {
+      const headingIsVisible = entries.some((entry) => entry.intersectionRatio >= minVisibleHeadingRatio);
+      if (observer !== intersectionObserver || !headingIsVisible) {
         return;
       }
 
-      observer.disconnect();
+      stopObserving();
       if (preference.matches) {
         return;
       }
@@ -45,12 +55,13 @@ export function useAboutSplitText(headingRef) {
         return;
       }
 
-      const stagger = Math.min(0.018, 0.32 / Math.max(1, glyphs.length - 1));
+      const staggerIntervals = Math.max(1, glyphs.length - 1);
+      const staggerSeconds = Math.min(maxGlyphDelaySeconds, maxStaggerWindowSeconds / staggerIntervals);
       const run = animate(glyphs, {
         opacity: [0.65, 1],
         transform: ['translateY(0.35em)', 'translateY(0)'],
       }, {
-        delay: (index) => index * stagger,
+        delay: (index) => index * staggerSeconds,
         duration: 0.42,
         ease: [0.22, 1, 0.36, 1],
       });
@@ -60,13 +71,35 @@ export function useAboutSplitText(headingRef) {
           clearReveal();
         }
       });
-    });
+    }
 
-    observer.observe(heading);
+    function observeHeadingBelowHeader() {
+      const headerBottom = Math.ceil(header?.getBoundingClientRect().bottom ?? 0);
+      if (headerBottom === observedHeaderBottom) {
+        return;
+      }
+
+      observedHeaderBottom = headerBottom;
+      intersectionObserver?.disconnect();
+      intersectionObserver = new IntersectionObserver(onHeadingVisible, {
+        rootMargin: `-${headerBottom}px 0px 0px`,
+        threshold: minVisibleHeadingRatio,
+      });
+      intersectionObserver.observe(heading);
+    }
+
+    function stopObserving() {
+      headerObserver?.disconnect();
+      intersectionObserver?.disconnect();
+      intersectionObserver = null;
+    }
+
+    observeHeadingBelowHeader();
+    headerObserver?.observe(header, { box: 'border-box' });
     preference.addEventListener('change', updatePreference);
 
     return () => {
-      observer.disconnect();
+      stopObserving();
       preference.removeEventListener('change', updatePreference);
       clearReveal();
     };

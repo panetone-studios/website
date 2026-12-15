@@ -66,6 +66,38 @@ test('About reveals its letters in order once, not on re-entry or language chang
   await expect(page).toHaveURL(/\/#about$/);
 });
 
+test('About waits to reveal until the heading is visible below the fixed header', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 360 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await trackSplitReveal(page);
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+
+  const header = page.getByRole('banner');
+  const heading = page.locator('#about-title');
+  await expect(heading).not.toBeInViewport();
+  await page.evaluate(() => window.scrollTo(0, 1));
+  await expect(header.locator('.studio-logo')).toHaveCSS('height', '50px');
+
+  const headingBottom = await heading.evaluate(async (element) => {
+    const fixedHeader = document.querySelector('.site-header');
+    const headerBottom = fixedHeader.getBoundingClientRect().bottom;
+    const scrollTarget = window.scrollY + element.getBoundingClientRect().bottom - headerBottom / 2;
+    window.scrollTo(0, scrollTarget);
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return element.getBoundingClientRect().bottom;
+  });
+
+  const headerBounds = await header.boundingBox();
+  expect(headerBounds).not.toBeNull();
+  expect(headingBottom).toBeGreaterThan(0);
+  expect(headingBottom).toBeLessThan(headerBounds.y + headerBounds.height);
+  expect(await page.evaluate(() => window.aboutReveal.delays)).toEqual([]);
+
+  await page.getByRole('banner').getByRole('link', { name: 'About us', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => window.aboutReveal.ended)).toBe(englishTitle.replaceAll(' ', '').length);
+});
+
 for (const fallback of ['reduced motion', 'no intersection observer']) {
   test(`About is immediately static and readable with ${fallback}`, async ({ page }) => {
     if (fallback === 'reduced motion') {

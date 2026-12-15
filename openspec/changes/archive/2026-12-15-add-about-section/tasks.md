@@ -18,5 +18,5 @@
 
 ## Verification notes
 
-- CSS lint, 10 unit tests, the production build, and 118 browser tests passed.
+- CSS lint, 10 unit tests, the production build, and all 124 browser tests passed on the full rerun after review. The review added regression coverage for a heading occluded by the fixed header. After extracting the helpers, the build, CSS lint, and all 10 About browser tests passed again.
 - Chromium screenshots and geometry checks covered English and Brazilian Portuguese at 320px and 1440px with standard and 200% text size. The section keeps its readable content and focus outline without horizontal overflow. The unusually tall Portuguese desktop header at 200% text size was reproduced on the unchanged baseline and is outside this change.

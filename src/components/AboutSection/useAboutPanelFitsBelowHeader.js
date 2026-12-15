@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-export function useAboutReadingHold(panelRef) {
-  const [fits, setFits] = useState(false);
+export function useAboutPanelFitsBelowHeader(panelRef) {
+  const [panelFits, setPanelFits] = useState(false);
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -16,7 +16,7 @@ export function useAboutReadingHold(panelRef) {
       const viewportHeight = viewport?.height ?? document.documentElement.clientHeight;
       const availableHeight = viewportHeight - header.getBoundingClientRect().bottom;
       const panelHeight = panel.getBoundingClientRect().height;
-      setFits(panelHeight <= availableHeight);
+      setPanelFits(panelHeight <= availableHeight);
     }
 
     const observer = new ResizeObserver(measureFit);
@@ -32,5 +32,5 @@ export function useAboutReadingHold(panelRef) {
     };
   }, [panelRef]);
 
-  return fits;
+  return panelFits;
 }

@@ -10,7 +10,8 @@ test('missing or empty Portuguese copy falls back to English', () => {
   });
 
   assert.equal(i18n.t('navigation.contact'), 'Contact');
-  assert.equal(i18n.t('editorial:studio.aboutTitle'), 'Hi! Welcome to Panetone Studios!');
+  const title = i18n.t('editorial:studio.aboutTitle', { studio: 'Panetone Studios' });
+  assert.equal(title, 'Hi! Welcome to <brand>Panetone Studios!</brand>');
 });
 
 test('locale preference defaults to English and only saves supported choices', () => {

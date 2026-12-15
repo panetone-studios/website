@@ -3,7 +3,6 @@
   text-wrap: balance;
 }
 
-.about-phrase,
 .about-studio-name,
 .about-word,
 .about-glyph {
@@ -11,34 +10,11 @@
   max-inline-size: 100%;
 }
 
-.about-phrase {
-  text-wrap: pretty;
+.about-panel {
+  align-items: start;
 }
 
 .about-copy {
   max-inline-size: 36ch;
-}
-
-@media (width >= 52rem) {
-  .about-panel {
-    align-items: start;
-  }
-
-  .about-copy {
-    margin-block-start: var(--space-3);
-  }
-}
-
-@media (width >= 52rem) and (prefers-reduced-motion: no-preference) {
-  .about-section[data-panel-fits="true"]::after {
-    display: block;
-    block-size: var(--space-4);
-    content: "";
-  }
-
-  .about-section[data-panel-fits="true"] .about-panel {
-    position: sticky;
-    inset-block-start: var(--header-height);
-  }
 }
 

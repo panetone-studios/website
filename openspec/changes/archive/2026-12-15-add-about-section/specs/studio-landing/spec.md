@@ -25,13 +25,17 @@ The homepage SHALL place a full-width yellow About section with ink text immedia
 ## ADDED Requirements
 
 ### Requirement: About title reveal and reading hold
-With motion enabled, the About heading SHALL reveal once per homepage visit as it enters view, with its letters rising and settling in a short stagger. On wide, tall-enough layouts the copy SHALL briefly stick below the fixed header during ordinary scrolling, then release before the current-work strip. The paragraph SHALL remain readable throughout. Neither effect SHALL delay access to the copy, take over scrolling, or obstruct keyboard focus.
+With motion enabled, the About heading SHALL reveal once per homepage visit when it first becomes visible below the fixed header, with its letters rising and settling in a short stagger. On wide, tall-enough layouts the copy SHALL briefly stick below the fixed header during ordinary scrolling, then release before the current-work strip. The paragraph SHALL remain readable throughout. Neither effect SHALL delay access to the copy, take over scrolling, or obstruct keyboard focus.
 
 #### Scenario: A visitor scrolls through About
 - **WHEN** a visitor scrolls into About with motion enabled and both columns fit below the fixed header
 - **THEN** the heading settles from a short, staggered letter reveal into its stable reading position while the paragraph remains still within its column
 - **AND** continued scrolling releases the sticky copy and reaches the current-work strip and HexaBit without waiting for the reveal or interacting with a control
 - **AND** scrolling back into About on the same homepage visit does not replay the reveal
+
+#### Scenario: The fixed header covers the About heading
+- **WHEN** the heading is inside the viewport but entirely behind the fixed header
+- **THEN** the reveal waits until the heading is visible below the header
 
 #### Scenario: A visitor needs a static or space-constrained layout
 - **WHEN** the visitor enables reduced motion
