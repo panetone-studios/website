@@ -4,12 +4,16 @@ test('the studio comes first and HexaBit needs no placeholder media', async ({ p
   await page.goto('/');
   const sections = page.locator('main > section');
   const manifesto = sections.nth(2);
-  const spotlight = sections.nth(3);
+  const founders = sections.nth(3);
+  const spotlight = sections.nth(4);
 
-  await expect(sections.nth(0)).toContainText('We make games as a form of artistic expression.');
+  const hero = sections.nth(0);
+  await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Panetone Studios');
+  await expect(hero.getByRole('paragraph')).toHaveText("We're officially on air! A new studio, endless possibilities. Welcome!");
   await expect(sections.nth(1)).toHaveId('about');
   await expect(manifesto).toHaveId('manifesto');
   await expect(manifesto.getByRole('heading')).toHaveText('Our Manifesto');
+  await expect(founders.getByRole('heading', { level: 2 })).toHaveText('Behind Panetone');
   await expect(spotlight).toHaveId('hex');
   await expect(spotlight.locator(':scope > :first-child')).toHaveClass(/\bcurrent-work\b/);
   await expect(spotlight.getByRole('heading')).toHaveText('HexaBit');
@@ -67,10 +71,7 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
   test(`decorative motion honors ${reducedMotion}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion });
     await page.goto('/');
-    const mark = page.locator('.mark-layer');
-    await expect(mark).toHaveCSS('animation-name', reducedMotion === 'reduce' ? 'none' : 'mark-reveal');
-    if (reducedMotion === 'no-preference') await expect(mark).toHaveCSS('animation-iteration-count', '1');
-    else {
+    if (reducedMotion === 'reduce') {
       await expect(page.locator('.ticker-track')).toHaveCSS('animation-name', 'none');
       await expect(page.locator('.ticker-track').getByText('IN PROGRESS').first()).toBeVisible();
     }
@@ -78,5 +79,12 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
     await page.getByRole('button', { name: 'Projects', exact: true }).click();
     await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'HexaBit' }).click();
     await expect(page.locator('#hex')).toBeFocused();
+
+    await page.goto('/design');
+    const mark = page.locator('.mark-layer');
+    await expect(mark).toHaveCSS('animation-name', reducedMotion === 'reduce' ? 'none' : 'mark-reveal');
+    if (reducedMotion === 'no-preference') {
+      await expect(mark).toHaveCSS('animation-iteration-count', '1');
+    }
   });
 }

@@ -269,13 +269,14 @@ test('homepage copy follows the selected locale without changing names or anchor
 
   await expect(heading).toHaveText(englishHeading);
   await expect(paragraph).toHaveText(englishParagraph);
-  await expect(page.getByText(/We’re an independent game development studio/)).toBeVisible();
+  await expect(page.getByText("We're officially on air! A new studio, endless possibilities. Welcome!", { exact: true })).toBeVisible();
 
   await chooseLanguage(page, 'Português (Brasil)');
   await expect(heading).toHaveText('Olá! Boas-vindas à Panetone Studios!');
   await expect(paragraph).toHaveText('A Panetone Studios é uma empresa brasileira de jogos indie movida pela curiosidade, pela criatividade e pela paixão pelo que fazemos.');
   await expect(page).toHaveURL(/\/#about$/);
-  await expect(page.getByText(/Somos um estúdio independente/)).toBeVisible();
+  await expect(page.getByText('Estamos oficialmente no ar! Um novo estúdio, infinitas possibilidades. Boas-vindas!', { exact: true })).toBeVisible();
+  await expect(page.getByRole('img', { name: /fundadores do estúdio com um mascote de panetone/ })).toBeVisible();
   await expect(spotlight.getByText(/é o jogo que estamos desenvolvendo/)).toBeVisible();
   await expect(spotlight.getByRole('heading', { name: 'HexaBit' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Panetone Studios', exact: true })).toBeVisible();

@@ -1,6 +1,7 @@
 {
   "studio": {
-    "introduction": "Somos um estúdio independente de desenvolvimento de jogos. Criamos jogos como forma de expressão artística.",
+    "introduction": "Estamos oficialmente no ar! Um novo estúdio, infinitas possibilidades. Boas-vindas!",
+    "heroArtAlt": "Ilustração dos fundadores do estúdio com um mascote de panetone flutuando.",
     "aboutTitle": "Olá! Boas-vindas à <brand>{{studio}}!</brand>",
     "about": "A <brand>{{studio}}</brand> é uma empresa brasileira de jogos indie movida pela curiosidade, pela criatividade e pela paixão pelo que fazemos."
   },
@@ -9,6 +10,19 @@
     "expression": "Acreditamos nos jogos como meio de expressão artística e nas infinitas possibilidades que oferecem para criar experiências interativas, contar histórias e explorar ideias.",
     "process": "Gostamos de experimentar, ir além do convencional e transformar ideias em projetos com personalidade própria, unindo diferentes habilidades e linguagens ao longo do processo de criação. Somos apaixonados pelo que fazemos e por tudo que ainda podemos descobrir através dele.",
     "closing": "E estamos só começando."
+  },
+  "founders": {
+    "title": "Por trás da Panetone",
+    "malu": {
+      "role": "Artista e diretora criativa",
+      "bio": "Artista e diretora criativa com mais de seis anos de experiência em diferentes áreas da criação visual e audiovisual. Ao longo da trajetória, trabalhei com ilustração, animação, direção de arte e desenvolvimento de personagens, entre outras linguagens. Na Panetone, participo da concepção e direção dos projetos, explorando caminhos visuais, narrativos e interativos para dar vida a ideias com personalidade própria.",
+      "tags": ["Direção criativa", "Direção de arte", "Concepção visual"]
+    },
+    "eduardo": {
+      "role": "Desenvolvedor mobile e game designer",
+      "bio": "Desenvolvedor mobile e game designer com +5 anos de experiência, lidero tecnicamente a criação de mecânicas e sistemas funcionais.",
+      "tags": ["Liderança técnica", "Mecânicas", "Sistemas de jogo"]
+    }
   },
   "hex": {
     "description": "HexaBit é o jogo que estamos desenvolvendo agora na Panetone Studios."

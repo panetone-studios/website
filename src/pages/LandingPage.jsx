@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { studio, hex, projects } from '../content.js';
-import { AboutSection, CurrentWork, ManifestoSection, SectionLabel, StudioMark } from '../components/index.js';
+import { AboutSection, CurrentWork, FoundersSection, ManifestoSection, SectionLabel } from '../components/index.js';
 
 export function LandingPage() {
   const { t } = useTranslation(['ui', 'editorial']);
@@ -12,10 +12,13 @@ export function LandingPage() {
           <h1 className="display hero-title" id="studio-title">{studio.name}</h1>
           <p className="lead">{t('editorial:studio.introduction')}</p>
         </div>
-        <div className="hero-art"><StudioMark /></div>
+        <div className="hero-art">
+          <img {...studio.heroArt} alt={t('editorial:studio.heroArtAlt')} fetchPriority="high" />
+        </div>
       </section>
       <AboutSection />
       <ManifestoSection />
+      <FoundersSection />
       <section id="hex" tabIndex={-1} className="surface surface-ink section-band" aria-labelledby="hex-title">
         <CurrentWork />
         <div className="container split section-space">

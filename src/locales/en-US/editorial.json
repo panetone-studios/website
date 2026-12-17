@@ -1,6 +1,7 @@
 {
   "studio": {
-    "introduction": "We’re an independent game development studio. We make games as a form of artistic expression.",
+    "introduction": "We're officially on air! A new studio, endless possibilities. Welcome!",
+    "heroArtAlt": "Illustration of the studio founders with a floating panettone mascot.",
     "aboutTitle": "Hi! Welcome to <brand>{{studio}}!</brand>",
     "about": "<brand>{{studio}}</brand> is a Brazilian indie game company driven by curiosity, creativity, and the passion for what we do."
   },
@@ -9,6 +10,19 @@
     "expression": "We believe in games as a medium for artistic expression and in the endless possibilities they offer to create interactive experiences, tell stories, and explore ideas.",
     "process": "We like to experiment, go beyond convention, and turn ideas into projects with a personality of their own, bringing together different skills and forms of expression throughout the creative process. We’re passionate about what we do and everything we can still discover through it.",
     "closing": "And we’re just getting started."
+  },
+  "founders": {
+    "title": "Behind Panetone",
+    "malu": {
+      "role": "Artist and creative director",
+      "bio": "I’m an artist and creative director with more than six years of experience in visual and audiovisual work. Over the years, I’ve worked in illustration, animation, art direction, and character development, among other disciplines. At Panetone, I help conceive and direct our projects, exploring visual, narrative, and interactive approaches to bring ideas with a personality of their own to life.",
+      "tags": ["Creative direction", "Art direction", "Visual development"]
+    },
+    "eduardo": {
+      "role": "Mobile developer and game designer",
+      "bio": "I’m a mobile developer and game designer with more than five years of experience. I lead the technical development of game mechanics and functional systems.",
+      "tags": ["Technical leadership", "Game mechanics", "Game systems"]
+    }
   },
   "hex": {
     "description": "HexaBit is the game we’re making now at Panetone Studios."

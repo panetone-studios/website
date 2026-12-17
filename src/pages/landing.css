@@ -23,5 +23,18 @@
 }
 
 .hero-art {
+  inline-size: 100%;
   min-inline-size: 0;
+  max-inline-size: 29rem;
+  margin-inline: auto;
+  overflow: clip;
+}
+
+.hero-art img {
+  /* Crop the unused left half and trim the transparent top and bottom margins. */
+  inline-size: 200%;
+  max-inline-size: none;
+  block-size: auto;
+  margin-block: -12%;
+  margin-inline-start: -100%;
 }

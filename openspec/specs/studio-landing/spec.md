@@ -7,12 +7,16 @@ Give potential investors and players a public introduction to Panetone Studios, 
 ## Requirements
 
 ### Requirement: Studio-first introduction
-The homepage SHALL introduce Panetone Studios as an independent game development studio that makes games as a form of artistic expression. The hero SHALL focus on the studio rather than on HexaBit and show the name and description alongside the existing placeholder artwork.
+The homepage hero SHALL announce the launch of Panetone Studios with the studio name, a localized welcome paragraph, and the founders-and-mascot illustration.
 
 #### Scenario: A visitor opens the homepage
 - **WHEN** a visitor loads `/` at the top of the page
 - **THEN** the hero shows the studio name and description on the left and the artwork on the right, stacking the artwork after the text on narrow screens
 - **AND** the introduction appears before the HexaBit spotlight
+
+#### Scenario: A visitor reads the hero in English
+- **WHEN** English is selected
+- **THEN** the hero displays “We're officially on air! A new studio, endless possibilities. Welcome!”
 
 ### Requirement: Hex spotlight
 The homepage SHALL present HexaBit as the studio's current game after the hero. Visitors SHALL be able to reach it by ordinary scrolling without waiting for motion or interacting with a widget. The existing `/#hex` destination SHALL remain valid.
@@ -130,14 +134,14 @@ The homepage SHALL use cyan, magenta, yellow, and black as its core visual palet
 - **THEN** the CMYK identity is visible and text remains legible against its background
 
 ### Requirement: Decorative SVG motion
-The homepage SHALL include decorative SVG animation that does not gate access to content and has a static alternative for reduced motion.
+The static homepage illustration SHALL NOT require motion to display. The decorative SVG specimen on `/design` SHALL animate without gating access to content and SHALL stay static with reduced motion.
 
 #### Scenario: A visitor prefers reduced motion
-- **WHEN** the homepage is loaded with reduced motion enabled
+- **WHEN** the design reference is loaded with reduced motion enabled
 - **THEN** the decorative SVG is static and all content and navigation remain available
 
 #### Scenario: Motion is allowed
-- **WHEN** the homepage is loaded without a reduced-motion preference
+- **WHEN** the design reference is loaded without a reduced-motion preference
 - **THEN** the SVG animates without blocking reading, scrolling, or navigation
 
 ### Requirement: Current work strip
@@ -466,3 +470,35 @@ The scrolled header SHALL use a header-specific deep cyan (`#08779d`) with paper
 - **WHEN** the header switches to deep cyan
 - **THEN** the rest of the site's shared cyan accent remains `#1f99cb`
 - **AND** the header's yellow, magenta, and ink rules retain their existing colors
+
+### Requirement: Founder introduction
+The homepage SHALL present a paper section between the Manifesto and HexaBit that introduces Malu Fernandes followed by Eduardo Régis. It SHALL show a localized section heading, each founder's name and role as nested headings, the supplied biography as a paragraph, a portrait, and a list of responsibility tags under the biography. Names and portraits SHALL remain associated with the same founders in both languages.
+
+#### Scenario: A visitor reads the profiles in Brazilian Portuguese
+- **WHEN** the section is viewed in `pt-BR`
+- **THEN** the section is titled “Por trás da Panetone”
+- **AND** Malu Fernandes appears first as “Artista e diretora criativa” with `malu.jpg` and Eduardo Régis follows as “Desenvolvedor mobile e game designer” with `dudu.jpeg`
+- **AND** both supplied biographies and the matching responsibility tags are visible in reading order, with ink text on cyan, magenta, and yellow tags in that order for each founder
+
+#### Scenario: A visitor switches to English
+- **WHEN** the visitor changes the language to English
+- **THEN** the section title, roles, biographies, and tags update in place without changing the founders' names, portraits, or order
+
+### Requirement: Founder portrait handoff
+When the two-column layout has enough room and motion is enabled, the section SHALL keep the biographies in normal flow and place both portraits in a shared sticky stage below the fixed header. The stage SHALL reveal the first portrait and give the names and biography paragraphs a brief Manifesto-inspired entrance without delaying reading.
+
+#### Scenario: A visitor scrolls down or back up through both profiles
+- **WHEN** the visitor reads Malu's profile and scrolls until Eduardo's entire profile, including its responsibility tags, is in view
+- **THEN** the portrait remains in view while space permits, shows Malu while Eduardo's profile is only partially entering, and crossfades to Eduardo when the whole profile is visible
+- **AND** the rounded, bordered frame tilts from left for Malu to right for Eduardo as the rounded, bordered photos crossfade
+- **AND** scrolling upward across the same point returns the stage and its leftward tilt to Malu
+- **AND** the stage releases at the end of the section without changing text layout, intercepting scroll, or covering the next section
+
+#### Scenario: Eduardo's profile is too tall to fit in the reading area
+- **WHEN** the reading area cannot show Eduardo's whole profile at once but the portrait can still stick
+- **THEN** the portrait crossfades when the top of Eduardo's profile reaches the portrait's sticky top edge
+
+#### Scenario: Sticky motion cannot be used comfortably
+- **WHEN** the viewport is narrow or too short below the fixed header, reduced motion is enabled, or the scroll enhancement is unavailable
+- **THEN** each profile shows its name, role, portrait, biography, and tags in a static stack in that order
+- **AND** no clipping or horizontal overflow prevents reading either profile

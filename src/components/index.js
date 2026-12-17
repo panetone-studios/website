@@ -4,6 +4,7 @@ export { Copyright } from './Footer/Copyright/index.js';
 export { CurrentWork } from './CurrentWork/index.js';
 export { Footer } from './Footer/index.js';
 export { FooterSeparator } from './Footer/FooterSeparator/index.js';
+export { FoundersSection } from './FoundersSection/index.js';
 export { Header } from './Header/index.js';
 export { ContactSparkles } from './ContactSparkles/index.js';
 export { MobileMenu } from './MobileMenu/index.js';

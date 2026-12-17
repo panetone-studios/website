@@ -31,10 +31,17 @@ export function SiteShell() {
       const behavior =
         navigationType === "POP" || reduceMotion ? "instant" : "smooth";
       target?.focus({ preventScroll: true });
+      if (navigationType === "POP") {
+        // Earlier sections can change height when their sticky layouts initialize.
+        const frame = window.requestAnimationFrame(() => target?.scrollIntoView({ behavior }));
+        return () => window.cancelAnimationFrame(frame);
+      }
+
       target?.scrollIntoView({ behavior });
-    } else {
-      window.scrollTo(0, 0);
+      return;
     }
+
+    window.scrollTo(0, 0);
   }, [pathname, hash, key, navigationType]);
 
   return (
