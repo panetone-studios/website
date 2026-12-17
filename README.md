@@ -43,15 +43,15 @@ Before publishing, rebuild without any test contact overrides and review the cop
 
 ### GitHub Pages
 
-The deployment target is [`panetone-studios/website`](https://github.com/panetone-studios/website), published at <https://panetone-studios.github.io/website/>. `.github/workflows/deploy-pages.yml` builds and deploys pushes to `master` (the application branch, separate from the repository's initial `main` branch).
+The deployment target is [`panetone-studios/website`](https://github.com/panetone-studios/website), published at <https://panetonestudios.com.br/>. `.github/workflows/deploy-pages.yml` builds and deploys pushes to `master` (the application branch, separate from the repository's initial `main` branch).
 
 In the repository's **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source. If the `github-pages` environment restricts deployment branches, allow `master` under **Settings → Environments → github-pages**. Push the workflow and application changes to `master` to deploy; later pushes redeploy automatically.
 
-The workflow builds with `--base=/website/`. Vite prefixes assets with this path and React Router uses the same base for navigation. For local verification of this deployment build:
+The workflow builds with `--base=/` so Vite assets and React Router navigation use the custom domain's root. For local verification of this deployment build:
 
 ```sh
-npm run build -- --base=/website/
+npm run build -- --base=/
 npm run preview
 ```
 
-Open `/website/` and `/website/design/` on the preview server. A plain `npm run build` continues to serve the app at `/` for other hosts and the existing browser checks.
+Open `/` and `/design/` on the preview server.
