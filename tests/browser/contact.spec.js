@@ -14,10 +14,11 @@ for (const route of ['/', '/design']) {
     const email = contact.getByRole('link', { name: address, exact: true });
     await expect(email).toHaveAttribute('href', `mailto:${encodeURIComponent(address).replace('%40', '@')}`);
     await expect(email).toHaveCSS('user-select', 'text');
-    const instagram = process.env.VITE_STUDIO_INSTAGRAM?.trim();
-    const social = contact.getByRole('link', { name: 'Instagram' });
-    if (instagram) await expect(social).toHaveAttribute('href', instagram);
-    else await expect(social).toHaveCount(0);
+
+    const instagram = process.env.VITE_STUDIO_INSTAGRAM?.trim() || 'https://www.instagram.com/panetonestudios/';
+    const instagramLink = contact.getByRole('link', { name: 'Check out @panetonestudios on Instagram', exact: true });
+    await expect(instagramLink).toHaveAttribute('href', instagram);
+
     await expect(page.locator('main form')).toHaveCount(0);
   });
 }

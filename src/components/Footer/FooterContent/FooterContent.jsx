@@ -51,6 +51,9 @@ export function FooterContent() {
         >
           <div className="footer-links small-text">
             <EmailCopy email={studio.email} />
+            <a className="footer-instagram" href={studio.instagram}>
+              {t("footer.instagram", { handle: studio.instagramHandle })}
+            </a>
           </div>
         </section>
       </div>

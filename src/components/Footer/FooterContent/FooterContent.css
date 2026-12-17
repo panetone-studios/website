@@ -71,7 +71,13 @@
 }
 
 .footer-contact > .footer-links {
+  flex: 1;
   inline-size: 100%;
+}
+
+.footer-instagram {
+  margin-block-start: auto;
+  overflow-wrap: anywhere;
 }
 
 @media (width >= 64rem) {

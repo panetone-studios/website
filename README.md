@@ -11,7 +11,7 @@ npm run dev
 
 The homepage at `/` introduces the studio and HexaBit. The live design reference is at `/design`. The header’s Contact link scrolls to the footer on either route.
 
-The footer email link uses `panetonestudios@gmail.com` by default. Set `VITE_STUDIO_EMAIL` in `.env.local` or the build environment to override it. The contact column is email-only; it does not display a phone number or Instagram link. The site has no contact form and does not send or store messages.
+The footer email link uses `panetonestudios@gmail.com` by default. Set `VITE_STUDIO_EMAIL` in `.env.local` or the build environment to override it. The contact column also links to [@panetonestudios on Instagram](https://www.instagram.com/panetonestudios/). The site has no contact form and does not send or store messages.
 
 The adjacent copy button writes only the displayed email address when activated. If clipboard access is unavailable or denied, visitors can still select the address and copy it manually.
 

@@ -293,7 +293,7 @@ The footer SHALL separate its game and information sections with exactly three s
 - **AND** the decorative rules do not add focus targets or redundant announcements
 
 ### Requirement: Footer information columns
-The footer information SHALL contain Site, Projects, and an email-only Contact column in that reading order. Site and Projects SHALL be left-aligned, with 1.5rem magenta headings and 1rem ink Inter links. Contact SHALL display the selectable email in magenta at 2rem, right-aligned on wide screens. The information section SHALL stack on narrow screens.
+The footer information SHALL contain Site, Projects, and Contact in that reading order. Site and Projects SHALL be left-aligned, with 1.5rem magenta headings and 1rem ink Inter links. Contact SHALL display the selectable email in magenta at 2rem and the localized Instagram link at the bottom in the same style as the Site and Projects links. Contact SHALL remain right-aligned on wide screens. The information section SHALL stack on narrow screens.
 
 #### Scenario: A visitor browses the project list
 - **WHEN** a visitor reads the Projects column
@@ -311,7 +311,7 @@ The footer information SHALL contain Site, Projects, and an email-only Contact c
 #### Scenario: A visitor reads the contact column
 - **WHEN** a visitor reads the Contact column
 - **THEN** the studio email and its separate copy action are available
-- **AND** the footer does not display a placeholder phone or Instagram link
+- **AND** the footer links to the studio's @panetonestudios Instagram profile without displaying a placeholder phone number
 
 #### Scenario: A visitor switches the footer language
 - **WHEN** a visitor switches between English and Brazilian Portuguese

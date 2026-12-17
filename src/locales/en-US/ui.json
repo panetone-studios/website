@@ -41,6 +41,7 @@
     "design": "Design System",
     "site": "Site",
     "projects": "Projects",
+    "instagram": "Check out {{handle}} on Instagram",
     "copyEmail": "Copy email address",
     "copied": "Email address copied.",
     "copyFailed": "Couldn't copy. Select the email address and copy it manually.",
@@ -54,7 +55,13 @@
     "examplesLabel": "Live specimens",
     "examplesTitle": "The system in use.",
     "colorTokens": "Color tokens",
-    "colors": { "paper": "Paper", "ink": "Ink", "cyan": "Cyan", "magenta": "Magenta", "yellow": "Yellow" },
+    "colors": {
+      "paper": "Paper",
+      "ink": "Ink",
+      "cyan": "Cyan",
+      "magenta": "Magenta",
+      "yellow": "Yellow"
+    },
     "splitTitle": "Responsive split",
     "splitDescription": "The same layout, label, button, and motion styles used on the landing page.",
     "exampleButton": "Example button",

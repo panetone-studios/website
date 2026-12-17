@@ -1,7 +1,10 @@
+const instagramHandle = 'panetonestudios';
+
 export const studio = {
   name: 'Panetone Studios',
   email: import.meta.env.VITE_STUDIO_EMAIL?.trim() || 'panetonestudios@gmail.com',
-  instagram: import.meta.env.VITE_STUDIO_INSTAGRAM?.trim(),
+  instagramHandle: `@${instagramHandle}`,
+  instagram: import.meta.env.VITE_STUDIO_INSTAGRAM?.trim() || `https://www.instagram.com/${instagramHandle}/`,
   phonePlaceholder: '+55 (00) 00000-0000',
 };
 

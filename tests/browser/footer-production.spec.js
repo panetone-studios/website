@@ -101,6 +101,16 @@ for (const route of ['/', '/design']) {
         });
         const copyrightBounds = await boundsOf(footer.locator('.copyright'));
         const columnBounds = await Promise.all((await columns.all()).map(boundsOf));
+        const instagramLabel = locale === 'pt'
+          ? 'Conheça a @panetonestudios no Instagram'
+          : 'Check out @panetonestudios on Instagram';
+        const instagram = footer.locator('#contact').getByRole('link', { name: instagramLabel, exact: true });
+        const instagramBounds = await boundsOf(instagram);
+        const contactBounds = columnBounds[2];
+
+        await expect(instagram).toHaveCSS('font-size', '16px');
+        await expect(instagram).toHaveCSS('font-family', /^inter,/i);
+        expect(instagramBounds.y + instagramBounds.height).toBeCloseTo(contactBounds.y + contactBounds.height, 0);
 
         expect(separatorBounds.y).toBeCloseTo(gameBounds.y + gameBounds.height, 0);
         expect(separatorBounds.x).toBeCloseTo(informationBounds.x, 0);
@@ -114,10 +124,12 @@ for (const route of ['/', '/design']) {
           expect(columnBounds[1].y).toBeCloseTo(columnBounds[2].y, 0);
           expect(columnBounds[1].x).toBeGreaterThan(columnBounds[0].x + columnBounds[0].width);
           expect(columnBounds[0].x).toBeCloseTo(informationBounds.x + informationContent.left, 0);
-          expect(columnBounds[2].x + columnBounds[2].width).toBeCloseTo(informationBounds.x + informationBounds.width - informationContent.right, 0);
+          expect(contactBounds.x + contactBounds.width).toBeCloseTo(informationBounds.x + informationBounds.width - informationContent.right, 0);
+          expect(instagramBounds.x + instagramBounds.width).toBeCloseTo(contactBounds.x + contactBounds.width, 0);
         } else {
           expect(columnBounds[1].y).toBeGreaterThan(columnBounds[0].y + columnBounds[0].height);
-          expect(columnBounds[2].y).toBeGreaterThan(columnBounds[1].y + columnBounds[1].height);
+          expect(contactBounds.y).toBeGreaterThan(columnBounds[1].y + columnBounds[1].height);
+          expect(instagramBounds.x).toBeCloseTo(contactBounds.x, 0);
         }
 
         const panetone = footer.locator('.footer-logo-piece').first();
